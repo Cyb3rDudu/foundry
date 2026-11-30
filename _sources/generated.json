@@ -1,1 +1,140 @@
-{ "z13ctl-plus": { "cargoLock": null, "date": null, "extract": null, "name": "z13ctl-plus", "passthru": null, "pinned": false, "src": { "name": null, "sha256": "sha256-cIOVFIAa0qb25uUdeH39GEwRS/HFPxbjgcckKicx2bM=", "type": "url", "url": "https://github.com/aic0d3r/z13ctl-plus/releases/download/v2.7.1/z13ctl-plus_2.7.1_linux_amd64.tar.gz" }, "version": "2.7.1" } }
+{
+  "z13ctl-plus": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "z13ctl-plus",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-cIOVFIAa0qb25uUdeH39GEwRS/HFPxbjgcckKicx2bM=",
+      "type": "url",
+      "url": "https://github.com/aic0d3r/z13ctl-plus/releases/download/v2.7.1/z13ctl-plus_2.7.1_linux_amd64.tar.gz"
+    },
+    "version": "2.7.1"
+  },
+  "zotero": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "zotero",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-pwTP1J9d5lUHkQ4MraSs9yCXVyIBs1dlg/CpKjLBAys=",
+      "type": "url",
+      "url": "https://download.zotero.org/client/release/10.0.8/Zotero-10.0.8_linux-x86_64.tar.xz"
+    },
+    "version": "10.0.8"
+  },
+  "scribe": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "scribe",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "deepClone": false,
+      "fetchSubmodules": false,
+      "leaveDotGit": false,
+      "name": null,
+      "owner": "gnacho",
+      "repo": "scribe",
+      "rev": "v0.3.50",
+      "sha256": "sha256-DTRNq/s8zjmSUitdGWDaBSLp6JM5+kPtPItFtT6hC+4=",
+      "sparseCheckout": [],
+      "type": "github"
+    },
+    "version": "v0.3.50"
+  },
+  "tork": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "tork",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "deepClone": false,
+      "fetchSubmodules": false,
+      "leaveDotGit": false,
+      "name": null,
+      "owner": "melqtx",
+      "repo": "tork",
+      "rev": "v0.5.1",
+      "sha256": "sha256-rQ8Ms/+Saa01cLXV2LxCkMhWWudVev9+QzdkQbio8B8=",
+      "sparseCheckout": [],
+      "type": "github"
+    },
+    "version": "v0.5.1"
+  },
+  "earport": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "earport",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "deepClone": false,
+      "fetchSubmodules": false,
+      "leaveDotGit": false,
+      "name": null,
+      "owner": "Anoryth",
+      "repo": "earport",
+      "rev": "v0.7.1",
+      "sha256": "sha256-HJ2Ay3bznbqlyW4yh/BqOfWG44AlpcAJNCOT9bfcQGw=",
+      "sparseCheckout": [],
+      "type": "github"
+    },
+    "version": "v0.7.1"
+  },
+  "memex": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "memex",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-QTBat7pjPpV48uSNqOb06ZI9xunbk8Vu6Rxgcsd4UMw=",
+      "type": "url",
+      "url": "https://github.com/nicosuave/memex/releases/download/v0.34.0/memex-0.34.0-linux-x86_64.tar.gz"
+    },
+    "version": "0.34.0"
+  },
+  "chatgpt": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "chatgpt",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-g1anghkwsTW3QTR/rMvEPhaStEJMPqtxCpr1bAvrsTU=",
+      "type": "url",
+      "url": "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_26.1106.51428_amd64.deb"
+    },
+    "version": "26.1106.51428"
+  },
+  "hylki": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "hylki",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "name": null,
+      "sha256": "sha256-WKVBWaM1CFG4+OYIt4XBkgXpfEwboJH8D7m2AIsYgvA=",
+      "type": "tarball",
+      "url": "https://github.com/hyprlab/hylki/archive/refs/tags/v1.50.1.tar.gz"
+    },
+    "version": "v1.50.1"
+  }
+}

@@ -34,8 +34,7 @@ jobs:
 
       - name: Build and publish cache
         env:
-          # chatgpt repacks a proprietary artifact; the NARs go to the
-          # private registry only.
+          # permissive for future proprietary repacks (private registry only)
           NIX_CONFIG: allow-unfree = true
           NIXCACHE_REGISTRY: sgp.vultrcr.com
           NIXCACHE_REPO: catdev

@@ -20,26 +20,13 @@ fetch.github = "hyprlab/hylki"
 src.github = "gnacho/scribe"
 fetch.github = "gnacho/scribe"
 
-[tork]
-src.github = "melqtx/tork"
-fetch.github = "melqtx/tork"
-
-[earport]
-src.github = "Anoryth/earport"
-fetch.github = "Anoryth/earport"
-
-[memex]
-src.github = "nicosuave/memex"
-src.prefix = "v"
-fetch.url = "https://github.com/nicosuave/memex/releases/download/v$ver/memex-$ver-linux-x86_64.tar.gz"
-
 # --- ChatGPT desktop (Codex app): OpenAI's apt repo; nixpkgs lags weeks
 #     behind (unfree binary, manual updates there). Version comes from the
 #     repo metadata; the deb URL scheme is stable. ---
-[chatgpt]
-src.cmd = "curl -fsSL https://persistent.oaistatic.com/codex-app-prod/linux/deb/dists/stable/main/binary-amd64/Packages.gz | gzip -dc | sed -n 's/^Version: //p' | head -1"
-fetch.url = "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_$ver_amd64.deb"
-
 [hylki]
 src.github = "hyprlab/hylki"
 fetch.github = "hyprlab/hylki"
+
+[mnemosyne]
+src.github_tag = "mnemosyne-oss/mnemosyne"
+fetch.github = "mnemosyne-oss/mnemosyne"

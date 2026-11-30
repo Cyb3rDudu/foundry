@@ -35,27 +35,6 @@
     },
     "version": "v0.3.50"
   },
-  "tork": {
-    "cargoLock": null,
-    "date": null,
-    "extract": null,
-    "name": "tork",
-    "passthru": null,
-    "pinned": false,
-    "src": {
-      "deepClone": false,
-      "fetchSubmodules": false,
-      "leaveDotGit": false,
-      "name": null,
-      "owner": "melqtx",
-      "repo": "tork",
-      "rev": "v0.5.1",
-      "sha256": "sha256-rQ8Ms/+Saa01cLXV2LxCkMhWWudVev9+QzdkQbio8B8=",
-      "sparseCheckout": [],
-      "type": "github"
-    },
-    "version": "v0.5.1"
-  },
   "earport": {
     "cargoLock": null,
     "date": null,
@@ -92,21 +71,6 @@
     },
     "version": "0.34.0"
   },
-  "chatgpt": {
-    "cargoLock": null,
-    "date": null,
-    "extract": null,
-    "name": "chatgpt",
-    "passthru": null,
-    "pinned": false,
-    "src": {
-      "name": null,
-      "sha256": "sha256-g1anghkwsTW3QTR/rMvEPhaStEJMPqtxCpr1bAvrsTU=",
-      "type": "url",
-      "url": "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_26.1106.51428_amd64.deb"
-    },
-    "version": "26.1106.51428"
-  },
   "hylki": {
     "cargoLock": null,
     "date": null,
@@ -121,5 +85,26 @@
       "url": "https://github.com/hyprlab/hylki/archive/refs/tags/v1.50.1.tar.gz"
     },
     "version": "v1.50.1"
+  },
+  "mnemosyne": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "mnemosyne",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "deepClone": false,
+      "fetchSubmodules": false,
+      "leaveDotGit": false,
+      "name": null,
+      "owner": "mnemosyne-oss",
+      "repo": "mnemosyne",
+      "rev": "v4.0.0",
+      "sha256": "sha256-2Llf/Tl8/vdqdVI5YprkjAWnXOKph83VpA56TIXdWaQ=",
+      "sparseCheckout": [],
+      "type": "github"
+    },
+    "version": "v4.0.0"
   }
 }

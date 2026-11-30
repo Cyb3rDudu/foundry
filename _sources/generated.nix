@@ -26,17 +26,6 @@
       sha256 = "sha256-DTRNq/s8zjmSUitdGWDaBSLp6JM5+kPtPItFtT6hC+4=";
     };
   };
-  tork = {
-    pname = "tork";
-    version = "v0.5.1";
-    src = fetchFromGitHub {
-      owner = "melqtx";
-      repo = "tork";
-      rev = "v0.5.1";
-      fetchSubmodules = false;
-      sha256 = "sha256-rQ8Ms/+Saa01cLXV2LxCkMhWWudVev9+QzdkQbio8B8=";
-    };
-  };
   earport = {
     pname = "earport";
     version = "v0.7.1";
@@ -56,14 +45,6 @@
       sha256 = "sha256-QTBat7pjPpV48uSNqOb06ZI9xunbk8Vu6Rxgcsd4UMw=";
     };
   };
-  chatgpt = {
-    pname = "chatgpt";
-    version = "26.1106.51428";
-    src = fetchurl {
-      url = "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_26.1106.51428_amd64.deb";
-      sha256 = "sha256-g1anghkwsTW3QTR/rMvEPhaStEJMPqtxCpr1bAvrsTU=";
-    };
-  };
   hylki = {
     pname = "hylki";
     version = "v1.50.1";
@@ -75,4 +56,15 @@
       sha256 = "sha256-WKVBWaM1CFG4+OYIt4XBkgXpfEwboJH8D7m2AIsYgvA=";
     };
   };
-}
+
+  mnemosyne = {
+    pname = "mnemosyne";
+    version = "v4.0.0";
+    src = fetchFromGitHub {
+      owner = "mnemosyne-oss";
+      repo = "mnemosyne";
+      rev = "v4.0.0";
+      fetchSubmodules = false;
+      sha256 = "sha256-2Llf/Tl8/vdqdVI5YprkjAWnXOKph83VpA56TIXdWaQ=";
+    };
+  };}

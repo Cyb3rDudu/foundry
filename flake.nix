@@ -5,19 +5,18 @@
     let
       # Consumers override this via inputs.foundry.inputs.nixpkgs.follows,
       # so their pin wins and recipes evaluate against THEIR nixpkgs.
-      # allowUnfree: some recipes repack proprietary release artifacts
-      # (chatgpt) — the NARs only ever go to the private registry.
+      # allowUnfree stays permissive for future proprietary repacks
+      # (NARs only ever go to the private registry).
       pkgsFor = system: import nixpkgs {
         inherit system;
         config.allowUnfree = true;
       };
       linuxPkgs = pkgs: {
-        chatgpt = pkgs.callPackage ./pkgs/chatgpt { };
         hylki = pkgs.callPackage ./pkgs/hylki { };
         earport = pkgs.callPackage ./pkgs/earport { };
         memex = pkgs.callPackage ./pkgs/memex { };
+        mnemosyne = pkgs.callPackage ./pkgs/mnemosyne { };
         scribe = pkgs.callPackage ./pkgs/scribe { };
-        tork = pkgs.callPackage ./pkgs/tork { };
         z13ctl-plus = pkgs.callPackage ./pkgs/z13ctl-plus { };
       };
     in

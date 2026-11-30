@@ -19,7 +19,6 @@
         scribe = pkgs.callPackage ./pkgs/scribe { };
         tork = pkgs.callPackage ./pkgs/tork { };
         z13ctl-plus = pkgs.callPackage ./pkgs/z13ctl-plus { };
-        zotero = pkgs.callPackage ./pkgs/zotero { };
       };
     in
     {

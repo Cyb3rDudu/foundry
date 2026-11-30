@@ -14,21 +14,6 @@
     },
     "version": "2.7.1"
   },
-  "zotero": {
-    "cargoLock": null,
-    "date": null,
-    "extract": null,
-    "name": "zotero",
-    "passthru": null,
-    "pinned": false,
-    "src": {
-      "name": null,
-      "sha256": "sha256-pwTP1J9d5lUHkQ4MraSs9yCXVyIBs1dlg/CpKjLBAys=",
-      "type": "url",
-      "url": "https://download.zotero.org/client/release/10.0.8/Zotero-10.0.8_linux-x86_64.tar.xz"
-    },
-    "version": "10.0.8"
-  },
   "scribe": {
     "cargoLock": null,
     "date": null,

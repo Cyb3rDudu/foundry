@@ -15,14 +15,6 @@
     };
   };
 
-  zotero = {
-    pname = "zotero";
-    version = "10.0.8";
-    src = fetchurl {
-      url = "https://download.zotero.org/client/release/10.0.8/Zotero-10.0.8_linux-x86_64.tar.xz";
-      sha256 = "sha256-pwTP1J9d5lUHkQ4MraSs9yCXVyIBs1dlg/CpKjLBAys=";
-    };
-  };
   scribe = {
     pname = "scribe";
     version = "v0.3.50";

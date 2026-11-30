@@ -19,6 +19,7 @@
 , poppler
 , openssl
 , wayland
+, sqlcipher
 , shared-mime-info
 , gnupg
 , gst_all_1

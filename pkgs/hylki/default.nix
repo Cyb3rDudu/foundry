@@ -54,6 +54,8 @@ rustPlatform.buildRustPackage {
     poppler
     openssl
     wayland
+    # 1.50.x links rusqlite with the sqlcipher feature
+    sqlcipher
   ];
 
   # 1.49.0 runs a sound test that needs GStreamer's playbin; without the

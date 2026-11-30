@@ -1,0 +1,1 @@
+{ "z13ctl-plus": { "cargoLock": null, "date": null, "extract": null, "name": "z13ctl-plus", "passthru": null, "pinned": false, "src": { "name": null, "sha256": "sha256-cIOVFIAa0qb25uUdeH39GEwRS/HFPxbjgcckKicx2bM=", "type": "url", "url": "https://github.com/aic0d3r/z13ctl-plus/releases/download/v2.7.1/z13ctl-plus_2.7.1_linux_amd64.tar.gz" }, "version": "2.7.1" } }

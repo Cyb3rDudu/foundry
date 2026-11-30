@@ -200,7 +200,7 @@ build_outputs() {
         info "Building $ref"
         local json_file
         json_file=$(mktemp)
-        nix build "$ref" --no-link --accept-flake-config --json > "$json_file" 2>&2 || {
+        nix build "$ref" --no-link --accept-flake-config --fallback --json > "$json_file" 2>&2 || {
             err "Failed to build $ref"
             rm -f "$json_file"
             return 1
@@ -528,7 +528,7 @@ PYEOF
         }')
 
     oci_push_manifest "cache-index" "$manifest"
-    info "Cache index updated ($(echo "$new_entries" | jq 'length') new entries)"
+    info "Cache index updated ($(echo "${new_entries:-[]}" | jq 'length') new entries)"
 }
 
 # ── Main pipeline ─────────────────────────────────────────────────────

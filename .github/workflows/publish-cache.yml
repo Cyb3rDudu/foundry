@@ -1,0 +1,43 @@
+name: Publish Binary Cache
+
+# Builds all flake outputs and uploads the self-built NARs to the private
+# OCI registry (sgp.vultrcr.com/catdev/nix-cache) — nixcache-oci layout,
+# basic-auth variant in lib/cache-builder.sh. Only locally-built NARs are
+# uploaded; everything cache.nixos.org already serves is filtered out.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Setup signing key
+        run: |
+          if [[ -n "${{ secrets.NIX_SIGNING_KEY }}" ]]; then
+            echo "${{ secrets.NIX_SIGNING_KEY }}" > "$RUNNER_TEMP/signing-key"
+            echo "NIXCACHE_SIGNING_KEY_FILE=$RUNNER_TEMP/signing-key" >> "$GITHUB_ENV"
+            echo ">>> Signing key configured"
+          else
+            echo ">>> No signing key configured — cache will be unsigned"
+          fi
+
+      - name: Build and publish cache
+        env:
+          NIXCACHE_REGISTRY: sgp.vultrcr.com
+          NIXCACHE_REPO: catdev
+          NIXCACHE_REGISTRY_CREDENTIAL: ${{ secrets.NIXCACHE_REGISTRY_CREDENTIAL }}
+          NIXCACHE_CONFIG_DIR: .
+        run: |
+          source lib/cache-builder.sh
+          full_pipeline

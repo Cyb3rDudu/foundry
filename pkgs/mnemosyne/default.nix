@@ -16,7 +16,7 @@ let
   # on_list_tools/on_call_tool constructor keywords mnemosyne 3.15.1
   # uses (its pyproject declares mcp>=2.0.0). Without this override every
   # `mnemosyne mcp` handshake (Codex et al.) dies with a TypeError.
-  mcp2 = import ../mcp2 { inherit pkgs; };
+  mcp2 = pkgs.callPackage ../mcp2 { };
   # Version and source tracked by nvfetcher (nvfetcher.toml).
   sources = pkgs.callPackage ../../_sources/generated.nix { };
 in

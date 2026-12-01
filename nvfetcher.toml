@@ -42,3 +42,10 @@ fetch.github = "gnacho/scribe"
 src.git = "https://github.com/steelbrain/reims-vgpu"
 src.branch = "master"
 fetch.git = "https://github.com/steelbrain/reims-vgpu"
+
+# no releases — track the i18n-system-locale branch (i18n: en/es/de,
+# follows system locale); nvfetcher pins the commit sha
+[opensound]
+src.git = "https://github.com/Cyb3rDudu/OpenSound"
+src.branch = "i18n-system-locale"
+fetch.git = "https://github.com/Cyb3rDudu/OpenSound"

@@ -119,6 +119,26 @@
         },
         "version": "v4.0.0"
     },
+    "opensound": {
+        "cargoLock": null,
+        "date": "2026-11-28",
+        "extract": null,
+        "name": "opensound",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "rev": "37c266a193015640fe22d068ba1597dcf68c04b6",
+            "sha256": "sha256-czSrQ32ufPyT99ODhDTP2v319c51P4toQez3wEU5s8k=",
+            "sparseCheckout": [],
+            "type": "git",
+            "url": "https://github.com/Cyb3rDudu/OpenSound"
+        },
+        "version": "37c266a193015640fe22d068ba1597dcf68c04b6"
+    },
     "reims": {
         "cargoLock": null,
         "date": "2026-11-27",

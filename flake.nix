@@ -22,6 +22,7 @@
         machines = pkgs.callPackage ./pkgs/machines { };
         solidcraft = pkgs.callPackage ./pkgs/solidcraft { };
         rustconn = pkgs.callPackage ./pkgs/rustconn { };
+        opensound = pkgs.callPackage ./pkgs/opensound { };
       };
     in
     {

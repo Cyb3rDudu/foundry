@@ -69,6 +69,20 @@
       sha256 = "sha256-2Llf/Tl8/vdqdVI5YprkjAWnXOKph83VpA56TIXdWaQ=";
     };
   };
+  opensound = {
+    pname = "opensound";
+    version = "37c266a193015640fe22d068ba1597dcf68c04b6";
+    src = fetchgit {
+      url = "https://github.com/Cyb3rDudu/OpenSound";
+      rev = "37c266a193015640fe22d068ba1597dcf68c04b6";
+      fetchSubmodules = false;
+      deepClone = false;
+      leaveDotGit = false;
+      sparseCheckout = [ ];
+      sha256 = "sha256-czSrQ32ufPyT99ODhDTP2v319c51P4toQez3wEU5s8k=";
+    };
+    date = "2026-11-28";
+  };
   reims = {
     pname = "reims";
     version = "3731afd9b13416a24f74ec27a90b3913aef2dcc0";

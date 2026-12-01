@@ -13,7 +13,7 @@
 #     the ICD enumerator only scans the Khronos default search paths, and
 #     /run/opengl-driver is not among them.
 { lib
-, rustPlatform, fetchFromGitHub
+, rustPlatform, callPackage
 , makeWrapper
 , vulkan-loader
 , libx11
@@ -30,24 +30,21 @@
   # Stage 2: store path of the QEMU fork binary (packages/reims-vgpu); the
   # wrapper sets it as the REIMS_CTL_QEMU default (users can override via env).
 , reimsQemuBin ? null
-, src ? (fetchFromGitHub {
-    owner = "steelbrain";
-    repo = "reims-vgpu";
-    rev = "f1c518d312f75715c73dbc2a4ca1f6ebca1b12f9";
-    hash = "sha256-qLObhfhbaNgBJH3bDSbnF8DGcAinu3mi/rqzHeLXKhw=";
-  })
 }:
+let
+  sources = callPackage ../../_sources/generated.nix { };
+in
 
 rustPlatform.buildRustPackage {
   pname = "reims-ctl";
   version = "0.1.0+reims";
 
-  inherit src;
+  src = sources.reims.src;
 
   cargoRoot = "crates/reims-ctl";
   buildAndTestSubdir = "crates/reims-ctl";
   # The crate carries its own lock (standalone, not a workspace member).
-  cargoLock.lockFile = "${src}/crates/reims-ctl/Cargo.lock";
+  cargoLock.lockFile = "${sources.reims.src}/crates/reims-ctl/Cargo.lock";
   # The workspace root lock file is unrelated; the crate builds against its own.
   postPatch = ''
     rm -f Cargo.lock

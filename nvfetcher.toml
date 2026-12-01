@@ -1,32 +1,44 @@
+# foundry source tracking — every recipe's upstream lives here.
+# `nix run nixpkgs#nvfetcher` updates the pins in _sources/ to the current
+# upstream state; a push then rebuilds exactly what changed on CI.
+
 [z13ctl-plus]
 src.github = "aic0d3r/z13ctl-plus"
 src.prefix = "v"
 fetch.url = "https://github.com/aic0d3r/z13ctl-plus/releases/download/v$ver/z13ctl-plus_$ver_linux_amd64.tar.gz"
 
-[zotero]
-src.github_tag = "zotero/zotero"
-src.include_regex = '^\d+\.\d+\.\d+$'
-fetch.url = "https://download.zotero.org/client/release/$ver/Zotero-$ver_linux-x86_64.tar.xz"
-# 10.0.9: tag exists, tarball is not on the download CDN yet (S3 403) —
-# drop this ignore once 10.0.10+ publishes properly.
-src.ignored = "10.0.9"
+[earport]
+src.github = "Anoryth/earport"
+fetch.github = "Anoryth/earport"
 
-# --- first-party vendored builds, tag/release driven ---
 [hylki]
 src.github = "hyprlab/hylki"
 fetch.github = "hyprlab/hylki"
+
+[hipfire]
+src.github = "warpfront/hipfire"
+fetch.github = "warpfront/hipfire"
+
+[machines]
+src.github = "sachesi/machines"
+fetch.github = "sachesi/machines"
+
+[mnemosyne]
+src.github_tag = "mnemosyne-oss/mnemosyne"
+fetch.github = "mnemosyne-oss/mnemosyne"
+
+# release-asset fetch (artifact differs from the git archive)
+[memex]
+src.github = "nicosuave/memex"
+src.prefix = "v"
+fetch.url = "https://github.com/nicosuave/memex/releases/download/v$ver/memex-$ver-linux-x86_64.tar.gz"
 
 [scribe]
 src.github = "gnacho/scribe"
 fetch.github = "gnacho/scribe"
 
-# --- ChatGPT desktop (Codex app): OpenAI's apt repo; nixpkgs lags weeks
-#     behind (unfree binary, manual updates there). Version comes from the
-#     repo metadata; the deb URL scheme is stable. ---
-[hylki]
-src.github = "hyprlab/hylki"
-fetch.github = "hyprlab/hylki"
-
-[mnemosyne]
-src.github_tag = "mnemosyne-oss/mnemosyne"
-fetch.github = "mnemosyne-oss/mnemosyne"
+# no releases — track the branch tip; nvfetcher pins the commit sha
+[reims]
+src.git = "https://github.com/steelbrain/reims-vgpu"
+src.branch = "master"
+fetch.git = "https://github.com/steelbrain/reims-vgpu"

@@ -14,7 +14,7 @@
 #   --disable-gtk --enable-slirp --enable-libusb --enable-reims-vgpu (81886856 renamed it from --enable-pvg)
 #   --disable-docs --disable-tests --disable-werror
 { lib
-, stdenv, fetchFromGitHub
+, stdenv, callPackage
 , rustc
 , cargo
 , cmake
@@ -70,12 +70,6 @@
   # Sources pinned directly (no dedicated flake input per source.
   # Bump: rev + narHash from the respective release/commit, obtainable via
   # `nix flake prefetch github:owner/repo/<rev>`).
-, reimsSrc ? (fetchFromGitHub {
-    owner = "steelbrain";
-    repo = "reims-vgpu";
-    rev = "f1c518d312f75715c73dbc2a4ca1f6ebca1b12f9";
-    hash = "sha256-qLObhfhbaNgBJH3bDSbnF8DGcAinu3mi/rqzHeLXKhw=";
-  })
 , reimsQemuSrc ? builtins.fetchTree {
     type = "github";
     owner = "steelbrain";
@@ -103,6 +97,9 @@
     narHash = "sha256-b26a0i2TWWROd7mdnxP8bs6DaM6cELAhauOaJ1Bbcgs=";
   }
 }:
+let
+  sources = callPackage ../../_sources/generated.nix { };
+in
 
 let
   # cargo cannot fetch git dependencies inside the sandbox; the pinned
@@ -110,7 +107,7 @@ let
   m2vRev = "911692b55de90b69448b1cd84804a4d2718b7f15";
   patchedSrc = stdenv.mkDerivation {
     name = "reims-vgpu-src-8188685";
-    src = reimsSrc;
+    src = sources.reims.src;
     dontBuild = true;
     installPhase = ''
       mkdir -p $out

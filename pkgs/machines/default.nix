@@ -1,8 +1,7 @@
 {
   lib,
   rustPlatform,
-  fetchFromGitHub,
-  fetchcargoTarball ? null,
+  callPackage,
   pkg-config,
   blueprint-compiler,
   gettext,
@@ -30,16 +29,14 @@
 # need installing. The postInstall mirrors upstream's `just install` with
 # store paths; the app resolves the pkexec helper via ../libexec relative to
 # its own executable (src/hooks.rs), which matches $out/{bin,libexec}.
+let
+  sources = callPackage ../../_sources/generated.nix { };
+in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "machines";
-  version = "0.2.1";
+  version = lib.removePrefix "v" sources.machines.version;
 
-  src = fetchFromGitHub {
-    owner = "sachesi";
-    repo = "machines";
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-Ez5aZh7SndAgV+GMw/FSbLe0Nx8wm3DiI5o9touWdi8=";
-  };
+  src = sources.machines.src;
 
   cargoHash = "sha256-1KKrq6ceg8hkZ+nFqrsPx6gK6DzKS7VXObutVOXUKzk=";
 

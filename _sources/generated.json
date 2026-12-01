@@ -1,18 +1,143 @@
 {
-  "z13ctl-plus": {
+  "earport": {
     "cargoLock": null,
     "date": null,
     "extract": null,
-    "name": "z13ctl-plus",
+    "name": "earport",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "deepClone": false,
+      "fetchSubmodules": false,
+      "leaveDotGit": false,
+      "name": null,
+      "owner": "Anoryth",
+      "repo": "earport",
+      "rev": "v0.7.1",
+      "sha256": "sha256-HJ2Ay3bznbqlyW4yh/BqOfWG44AlpcAJNCOT9bfcQGw=",
+      "sparseCheckout": [],
+      "type": "github"
+    },
+    "version": "v0.7.1"
+  },
+  "hipfire": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "hipfire",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "deepClone": false,
+      "fetchSubmodules": false,
+      "leaveDotGit": false,
+      "name": null,
+      "owner": "warpfront",
+      "repo": "hipfire",
+      "rev": "d435a753d8787c12feacdc78b93e6abea9d3af58",
+      "sha256": "sha256-L8LnqgKZ0l/QgNQhuVn0urY7O1rwa/ID0N2tohH2tgI=",
+      "sparseCheckout": [],
+      "type": "github"
+    },
+    "version": "0.4.7"
+  },
+  "hylki": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "hylki",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "deepClone": false,
+      "fetchSubmodules": false,
+      "leaveDotGit": false,
+      "name": null,
+      "owner": "hyprlab",
+      "repo": "hylki",
+      "rev": "v1.50.1",
+      "sha256": "sha256-WKVBWaM1CFG4+OYIt4XBkgXpfEwboJH8D7m2AIsYgvA=",
+      "sparseCheckout": [],
+      "type": "github"
+    },
+    "version": "v1.50.1"
+  },
+  "machines": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "machines",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "deepClone": false,
+      "fetchSubmodules": false,
+      "leaveDotGit": false,
+      "name": null,
+      "owner": "sachesi",
+      "repo": "machines",
+      "rev": "v0.2.1",
+      "sha256": "sha256-Ez5aZh7SndAgV+GMw/FSbLe0Nx8wm3DiI5o9touWdi8=",
+      "sparseCheckout": [],
+      "type": "github"
+    },
+    "version": "v0.2.1"
+  },
+  "memex": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "memex",
     "passthru": null,
     "pinned": false,
     "src": {
       "name": null,
-      "sha256": "sha256-cIOVFIAa0qb25uUdeH39GEwRS/HFPxbjgcckKicx2bM=",
+      "sha256": "sha256-QTBat7pjPpV48uSNqOb06ZI9xunbk8Vu6Rxgcsd4UMw=",
       "type": "url",
-      "url": "https://github.com/aic0d3r/z13ctl-plus/releases/download/v2.7.1/z13ctl-plus_2.7.1_linux_amd64.tar.gz"
+      "url": "https://github.com/nicosuave/memex/releases/download/v0.34.0/memex-0.34.0-linux-x86_64.tar.gz"
     },
-    "version": "2.7.1"
+    "version": "0.34.0"
+  },
+  "mnemosyne": {
+    "cargoLock": null,
+    "date": null,
+    "extract": null,
+    "name": "mnemosyne",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "deepClone": false,
+      "fetchSubmodules": false,
+      "leaveDotGit": false,
+      "name": null,
+      "owner": "mnemosyne-oss",
+      "repo": "mnemosyne",
+      "rev": "v4.0.0",
+      "sha256": "sha256-2Llf/Tl8/vdqdVI5YprkjAWnXOKph83VpA56TIXdWaQ=",
+      "sparseCheckout": [],
+      "type": "github"
+    },
+    "version": "v4.0.0"
+  },
+  "reims": {
+    "cargoLock": null,
+    "date": "2026-11-27",
+    "extract": null,
+    "name": "reims",
+    "passthru": null,
+    "pinned": false,
+    "src": {
+      "deepClone": false,
+      "fetchSubmodules": false,
+      "leaveDotGit": false,
+      "name": null,
+      "rev": "3731afd9b13416a24f74ec27a90b3913aef2dcc0",
+      "sha256": "sha256-uyHosepkABTZpM6GfC66GKNF2f0L5NOGYliBjy0c6dE=",
+      "sparseCheckout": [],
+      "type": "git",
+      "url": "https://github.com/steelbrain/reims-vgpu"
+    },
+    "version": "3731afd9b13416a24f74ec27a90b3913aef2dcc0"
   },
   "scribe": {
     "cargoLock": null,
@@ -35,76 +160,19 @@
     },
     "version": "v0.3.50"
   },
-  "earport": {
+  "z13ctl-plus": {
     "cargoLock": null,
     "date": null,
     "extract": null,
-    "name": "earport",
-    "passthru": null,
-    "pinned": false,
-    "src": {
-      "deepClone": false,
-      "fetchSubmodules": false,
-      "leaveDotGit": false,
-      "name": null,
-      "owner": "Anoryth",
-      "repo": "earport",
-      "rev": "v0.7.1",
-      "sha256": "sha256-HJ2Ay3bznbqlyW4yh/BqOfWG44AlpcAJNCOT9bfcQGw=",
-      "sparseCheckout": [],
-      "type": "github"
-    },
-    "version": "v0.7.1"
-  },
-  "memex": {
-    "cargoLock": null,
-    "date": null,
-    "extract": null,
-    "name": "memex",
+    "name": "z13ctl-plus",
     "passthru": null,
     "pinned": false,
     "src": {
       "name": null,
-      "sha256": "sha256-QTBat7pjPpV48uSNqOb06ZI9xunbk8Vu6Rxgcsd4UMw=",
+      "sha256": "sha256-cIOVFIAa0qb25uUdeH39GEwRS/HFPxbjgcckKicx2bM=",
       "type": "url",
-      "url": "https://github.com/nicosuave/memex/releases/download/v0.34.0/memex-0.34.0-linux-x86_64.tar.gz"
+      "url": "https://github.com/aic0d3r/z13ctl-plus/releases/download/v2.7.1/z13ctl-plus_2.7.1_linux_amd64.tar.gz"
     },
-    "version": "0.34.0"
-  },
-  "hylki": {
-    "cargoLock": null,
-    "date": null,
-    "extract": null,
-    "name": "hylki",
-    "passthru": null,
-    "pinned": false,
-    "src": {
-      "name": null,
-      "sha256": "sha256-WKVBWaM1CFG4+OYIt4XBkgXpfEwboJH8D7m2AIsYgvA=",
-      "type": "tarball",
-      "url": "https://github.com/hyprlab/hylki/archive/refs/tags/v1.50.1.tar.gz"
-    },
-    "version": "v1.50.1"
-  },
-  "mnemosyne": {
-    "cargoLock": null,
-    "date": null,
-    "extract": null,
-    "name": "mnemosyne",
-    "passthru": null,
-    "pinned": false,
-    "src": {
-      "deepClone": false,
-      "fetchSubmodules": false,
-      "leaveDotGit": false,
-      "name": null,
-      "owner": "mnemosyne-oss",
-      "repo": "mnemosyne",
-      "rev": "v4.0.0",
-      "sha256": "sha256-2Llf/Tl8/vdqdVI5YprkjAWnXOKph83VpA56TIXdWaQ=",
-      "sparseCheckout": [],
-      "type": "github"
-    },
-    "version": "v4.0.0"
+    "version": "2.7.1"
   }
 }

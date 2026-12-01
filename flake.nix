@@ -3,14 +3,6 @@
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
   outputs = { self, nixpkgs }:
     let
-      # reims-vgpu source pin, shared by the recipe default and the
-      # reims-ctl wiring (callPackage would otherwise inject pkgs.src).
-      reimsPin = {
-        owner = "steelbrain";
-        repo = "reims-vgpu";
-        rev = "f1c518d312f75715c73dbc2a4ca1f6ebca1b12f9";
-        hash = "sha256-qLObhfhbaNgBJH3bDSbnF8DGcAinu3mi/rqzHeLXKhw=";
-      };
       # Consumers override this via inputs.foundry.inputs.nixpkgs.follows,
       # so their pin wins and recipes evaluate against THEIR nixpkgs.
       # allowUnfree stays permissive for future proprietary repacks
@@ -39,7 +31,6 @@
           # vendored QEMU binary from it.
           reims-vgpu = final.callPackage ./pkgs/reims-vgpu { };
           reims-ctl = final.callPackage ./pkgs/reims-ctl {
-            src = final.fetchFromGitHub reimsPin;
             reimsQemuBin = "${final.reims-vgpu.qemu}/bin/qemu-system-x86_64";
           };
         };
@@ -54,7 +45,6 @@
           reims-vgpu-dist = reims.dist;
           reims-vgpu-qemu = reims.qemu;
           reims-ctl = sys.callPackage ./pkgs/reims-ctl {
-            src = sys.fetchFromGitHub reimsPin;
             reimsQemuBin = "${reims.qemu}/bin/qemu-system-x86_64";
           };
           default = self.packages.x86_64-linux.z13ctl-plus;

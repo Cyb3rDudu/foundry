@@ -1,6 +1,6 @@
 # foundry
 
-dudu's tool foundry: Nix package recipes + version pins, centrally managed.
+nixos tool foundry: Nix package recipes + version pins, centrally managed.
 
 - **Recipes** live here (`pkgs/<name>/`, pinned via nvfetcher in `_sources/`).
 - **Consumption**: hosts apply `overlays.default` to their nixpkgs and use

@@ -13,6 +13,7 @@
   vte-gtk4,
   webkitgtk_6_0,
   openssl,
+  aws-lc,
   dbus,
   alsa-lib,
   glib,
@@ -63,6 +64,11 @@ rustPlatform.buildRustPackage rec {
     gtk4
     libadwaita
     openssl
+    # nixpkgs' cargo-setup-hook exports AWS_LC_SYS_USE_SYSTEM=1 for all
+    # rust builds; aws-lc-sys (via rustls) needs the system lib present
+    # or it panics. importCargoLock builds cannot use default-crate-
+    # overrides, so provide aws-lc directly.
+    aws-lc
     pango
     vte-gtk4
     webkitgtk_6_0

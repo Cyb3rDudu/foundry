@@ -74,10 +74,11 @@
     type = "github";
     owner = "steelbrain";
     repo = "qemu-reims-vgpu";
-    # 81886856's submodule pin (vendor/qemu): 010bf82, needs the
-    # VideoToolbox PCI device ids from the new dist
-    rev = "010bf82714f00d0f2758671d4a81402a6d94767f";
-    narHash = "sha256-3kiITosiTyye1jfLMmxBpgQxSHFDWOeGYCjPYB8pqTI=";
+    # HEAD (3731afd)'s submodule pin (vendor/qemu): 4571bc5. The pin is
+    # git-tree metadata — not part of the source archive — so it must be
+    # set manually per reims bump (prefetch the new hash alongside).
+    rev = "4571bc5fecb039e8cfd6837e077810fbe074e11b";
+    narHash = "sha256-lVllGNoO8SEYBQAsT7c5nxllDP5GQgbguWN6lHADCHA=";
   }
   # Git subproject that QEMU's meson would otherwise git-clone (keycodemapdb.wrap).
   # Upstream lives on GitLab (qemu-project).
@@ -88,23 +89,29 @@
     rev = "f5772a62ec52591ff6870b7e8ef32482371f22c6";
     narHash = "sha256-GbZ5mrUYLXMi0IX4IZzles0Oyc095ij2xAsiLNJwfKQ=";
   }
-, metal2vulkan ? builtins.fetchTree {
-    type = "github";
-    owner = "steelbrain";
-    repo = "metal2vulkan";
-    # Must match the rev pinned in Cargo.lock (m2vRev below)!  # 81886856: 911692b
-    rev = "911692b55de90b69448b1cd84804a4d2718b7f15";
-    narHash = "sha256-b26a0i2TWWROd7mdnxP8bs6DaM6cELAhauOaJ1Bbcgs=";
-  }
+  # metal2vulkan: NO pin here — the rev is derived at eval time from the
+  # reims source's own Cargo.toml (the rev it declares for its git dep),
+  # so it can never drift from the source pin. Hash-free fetchTree (IFD).
+, metal2vulkan ? null
 }:
 let
   sources = callPackage ../../_sources/generated.nix { };
 in
 
 let
-  # cargo cannot fetch git dependencies inside the sandbox; the pinned
-  # metal2vulkan rev (Cargo.lock: a759d0e8…) is substituted as a path source.
-  m2vRev = "911692b55de90b69448b1cd84804a4d2718b7f15";
+  # The metal2vulkan rev the reims source expects, read from its own
+  # Cargo.toml — drift between the recipe and the source is impossible.
+  cargoLines = lib.splitString "\n" (builtins.readFile (sources.reims.src + "/Cargo.toml"));
+  m2vLine = builtins.head (builtins.filter (l: lib.hasInfix "metal2vulkan = { git" l) cargoLines);
+  m2vRev = builtins.head (builtins.match ''.*rev = "([0-9a-f]+)".*'' m2vLine);
+  m2v = if metal2vulkan != null
+    then metal2vulkan
+    else builtins.fetchTree {
+      type = "github";
+      owner = "steelbrain";
+      repo = "metal2vulkan";
+      rev = m2vRev;
+    };
   patchedSrc = stdenv.mkDerivation {
     name = "reims-vgpu-src-8188685";
     src = sources.reims.src;
@@ -117,7 +124,7 @@ let
       # replacement via .cargo/config.toml would break --locked (cargo wants
       # to rewrite the lockfile for it). Path deps + lockfile strip works
       # without re-resolution.
-      M2V=${metal2vulkan}
+      M2V=${m2v}
       sed -i \
         -e "s|metal2vulkan-runtime = { git = .*$|metal2vulkan-runtime = { path = \"$M2V/crates/metal2vulkan-runtime\" }|" \
         -e "s|metal2vulkan = { git = .*$|metal2vulkan = { path = \"$M2V/crates/metal2vulkan\" }|" \

@@ -34,12 +34,12 @@
       "name": null,
       "owner": "warpfront",
       "repo": "hipfire",
-      "rev": "d435a753d8787c12feacdc78b93e6abea9d3af58",
-      "sha256": "sha256-L8LnqgKZ0l/QgNQhuVn0urY7O1rwa/ID0N2tohH2tgI=",
+      "rev": "v0.4.8",
+      "sha256": "sha256-hkRRbLHGcnSeHT84JBVuAOD2YLod9IFb2hKAxa2ijnE=",
       "sparseCheckout": [],
       "type": "github"
     },
-    "version": "0.4.7"
+    "version": "v0.4.8"
   },
   "hylki": {
     "cargoLock": null,

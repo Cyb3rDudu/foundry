@@ -73,8 +73,8 @@
 , reimsSrc ? (fetchFromGitHub {
     owner = "steelbrain";
     repo = "reims-vgpu";
-    rev = "818868564e31f9023c074f73840de97542592c91";
-    hash = "sha256-R7DFpQd4FXFF08cPz7cj52xbXO1+9mK+wfs8Mx/sIF0=";
+    rev = "f1c518d312f75715c73dbc2a4ca1f6ebca1b12f9";
+    hash = "sha256-qLObhfhbaNgBJH3bDSbnF8DGcAinu3mi/rqzHeLXKhw=";
   })
 , reimsQemuSrc ? builtins.fetchTree {
     type = "github";

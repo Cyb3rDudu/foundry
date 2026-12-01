@@ -20,6 +20,7 @@
         z13ctl-plus = pkgs.callPackage ./pkgs/z13ctl-plus { };
         hipfire = pkgs.callPackage ./pkgs/hipfire { };
         machines = pkgs.callPackage ./pkgs/machines { };
+        solidcraft = pkgs.callPackage ./pkgs/solidcraft { };
         rustconn = pkgs.callPackage ./pkgs/rustconn { };
       };
     in

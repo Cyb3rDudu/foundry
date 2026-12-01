@@ -8,13 +8,13 @@
 {
   earport = {
     pname = "earport";
-    version = "v0.7.1";
+    version = "v0.8.0";
     src = fetchFromGitHub {
       owner = "Anoryth";
       repo = "earport";
-      rev = "v0.7.1";
+      rev = "v0.8.0";
       fetchSubmodules = false;
-      sha256 = "sha256-HJ2Ay3bznbqlyW4yh/BqOfWG44AlpcAJNCOT9bfcQGw=";
+      sha256 = "sha256-/eaH4EiLDWl4tJvgfk/is/BMtOD6zMinBVTGfvYA8Rw=";
     };
   };
   hipfire = {

@@ -36,6 +36,11 @@
           reims-ctl = final.callPackage ./pkgs/reims-ctl {
             reimsQemuBin = "${final.reims-vgpu.qemu}/bin/qemu-system-x86_64";
           };
+          # Proxy over the flake's own source: the script is versioned with
+          # the recipes it serves (no nvfetcher self-tracking pin lag).
+          nixcache-proxy = final.callPackage ./pkgs/nixcache-proxy {
+            src = self.outPath;
+          };
         };
 
       packages.x86_64-linux =
@@ -44,6 +49,9 @@
           reims = sys.callPackage ./pkgs/reims-vgpu { };
         in
         linuxPkgs sys // {
+          nixcache-proxy = sys.callPackage ./pkgs/nixcache-proxy {
+            src = self.outPath;
+          };
           inherit (reims) dist qemu;
           reims-vgpu-dist = reims.dist;
           reims-vgpu-qemu = reims.qemu;

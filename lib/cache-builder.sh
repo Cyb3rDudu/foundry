@@ -551,11 +551,12 @@ start_self_substituter() {
     # already queries cache.nixos.org and the flake's other substituters
     # directly in parallel, so the proxy blocking on an upstream HTTP call
     # per miss just serializes what Nix would otherwise do concurrently.
+    NIXCACHE_REGISTRY="$NIXCACHE_REGISTRY" \
     NIXCACHE_REPO="$NIXCACHE_REPO" \
     NIXCACHE_PORT=37515 \
     NIXCACHE_LISTEN=127.0.0.1 \
     NIXCACHE_UPSTREAM="" \
-    GITHUB_TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}" \
+    NIXCACHE_REGISTRY_CREDENTIAL="${NIXCACHE_REGISTRY_CREDENTIAL:-}" \
         python3 "$proxy_script" &
     SELF_PROXY_PID=$!
 

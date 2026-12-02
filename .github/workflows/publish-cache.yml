@@ -22,7 +22,7 @@ jobs:
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@main
 
-      - name: Private source access (ci-repo-access app)
+      - name: Private source access
         # The icloud-accountd flake input is a private repo. The GitHub
         # App "ci-repo-access" (Contents:Read-only, all @Cyb3rDudu repos)
         # mints a fresh 1-hour installation token per run — no static
@@ -33,7 +33,7 @@ jobs:
         with:
           app-id: ${{ secrets.ICLOUD_APP_ID }}
           private-key: ${{ secrets.ICLOUD_APP_KEY }}
-          repositories: icloud-accountd
+          # generic app: all repos — each build pins what it fetches
       - name: Wire the app token into nix
         run: |
           echo "NIX_CONFIG=access-tokens = github.com=${{ steps.app-token.outputs.token }}" >> "$GITHUB_ENV"

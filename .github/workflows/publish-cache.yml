@@ -52,7 +52,11 @@ jobs:
       - name: Build and publish cache
         env:
           # permissive for future proprietary repacks (private registry only)
-          NIX_CONFIG: allow-unfree = true
+          # NOTE: this step-level NIX_CONFIG OVERWRITES the GITHUB_ENV
+          # one — the private-source access token must be merged in here
+          NIX_CONFIG: |
+            allow-unfree = true
+            access-tokens = github.com=${{ steps.app-token.outputs.token }}
           NIXCACHE_REGISTRY: sgp.vultrcr.com
           NIXCACHE_REPO: catdev
           NIXCACHE_REGISTRY_CREDENTIAL: ${{ secrets.NIXCACHE_REGISTRY_CREDENTIAL }}

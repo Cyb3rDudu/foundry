@@ -1,5 +1,22 @@
 {
   "nodes": {
+    "icloud-accountd": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795763099,
+        "narHash": "sha256-8U20AaQ7tti+Jc0nj1R9sO9+8W5gtUBOd/pNMAgAHI4=",
+        "owner": "Cyb3rDudu",
+        "repo": "icloud-accountd",
+        "rev": "31f912b5c27dd842e6a5b5428dd7875eb4f7b14f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Cyb3rDudu",
+        "ref": "v0.1.0",
+        "repo": "icloud-accountd",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796009367,
@@ -18,6 +35,7 @@
     },
     "root": {
       "inputs": {
+        "icloud-accountd": "icloud-accountd",
         "nixpkgs": "nixpkgs"
       }
     }

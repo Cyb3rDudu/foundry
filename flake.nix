@@ -1,7 +1,14 @@
 {
   description = "foundry — dudu's tool foundry: Nix package recipes + version pins, built on GitHub Actions, cached to a private OCI registry";
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-  outputs = { self, nixpkgs }:
+  # icloud-accountd source — private repo, pinned by tag; the lock
+  # carries rev+hash. Auth via nix access-tokens (locally the gh CLI
+  # token, on CI a PAT secret — see the workflow).
+  inputs.icloud-accountd = {
+    url = "github:Cyb3rDudu/icloud-accountd/v0.1.0";
+    flake = false;
+  };
+  outputs = { self, nixpkgs, icloud-accountd }:
     let
       # Consumers override this via inputs.foundry.inputs.nixpkgs.follows,
       # so their pin wins and recipes evaluate against THEIR nixpkgs.
@@ -20,6 +27,15 @@
         z13ctl-plus = pkgs.callPackage ./pkgs/z13ctl-plus { };
         hipfire = pkgs.callPackage ./pkgs/hipfire { };
         machines = pkgs.callPackage ./pkgs/machines { };
+        icloud-accountd = pkgs.callPackage ./pkgs/icloud-accountd {
+          src = icloud-accountd;
+        };
+        icloud-accountd-ui = pkgs.callPackage ./pkgs/icloud-accountd-ui {
+          src = icloud-accountd;
+        };
+        darling = pkgs.callPackage ./pkgs/darling {
+          src = icloud-accountd;
+        };
         solidcraft = pkgs.callPackage ./pkgs/solidcraft { };
         rustconn = pkgs.callPackage ./pkgs/rustconn { };
         opensound = pkgs.callPackage ./pkgs/opensound { };

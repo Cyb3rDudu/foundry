@@ -35,6 +35,22 @@ buildGoModule {
 
   vendorHash = "sha256-weJQle6vhWTwmhNHRDRZjv1ZUZEK6VpWvf1Wg5mVBRk=";
 
+  # desktop entry + icons ship with the source (assets/): the Exec stays
+  # a bare name — it resolves through the profile PATH at launch time,
+  # so no store path is baked into the .desktop file. Tray PNGs land in
+  # the hicolor sizes the UI requests by icon name.
+  postInstall = ''
+    install -Dm644 $src/assets/icloud-accountd-ui.desktop $out/share/applications/icloud-accountd-ui.desktop
+    mkdir -p $out/share/icons/hicolor/scalable/apps
+    install -m644 $src/assets/icons/*.svg $out/share/icons/hicolor/scalable/apps/
+    for png in $src/assets/tray/*.png; do
+      name=$(basename "$png" .png)         # icloud-accountd-green-16
+      size=''${name##*-}                     # 16
+      icon=''${name%-*}                      # icloud-accountd-green
+      install -Dm644 "$png" $out/share/icons/hicolor/$size/apps/$icon.png
+    done
+  '';
+
   doCheck = false;
 
   meta = with lib; {

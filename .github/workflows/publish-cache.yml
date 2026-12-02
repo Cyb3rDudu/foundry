@@ -62,5 +62,6 @@ jobs:
           NIXCACHE_REGISTRY_CREDENTIAL: ${{ secrets.NIXCACHE_REGISTRY_CREDENTIAL }}
           NIXCACHE_CONFIG_DIR: .
         run: |
+          nix config show | grep -E "access-tokens|allow-unfree" || echo "NIX_CONFIG not visible: $NIX_CONFIG" | head -c 200
           source lib/cache-builder.sh
           full_pipeline

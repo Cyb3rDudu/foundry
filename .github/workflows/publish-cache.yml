@@ -22,6 +22,18 @@ jobs:
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@main
 
+      - name: Private source access (icloud-accountd)
+        # The icloud-accountd flake input is a private repo: CI needs a
+        # PAT with repo:read (ICLOUD_ACCOUNTD_TOKEN secret). Locally the
+        # gh CLI token serves the same slot via NIX_CONFIG.
+        run: |
+          if [[ -n "${{ secrets.ICLOUD_ACCOUNTD_TOKEN }}" ]]; then
+            echo "NIX_CONFIG=access-tokens = github.com=${{ secrets.ICLOUD_ACCOUNTD_TOKEN }}" >> "$GITHUB_ENV"
+            echo ">>> private source token configured"
+          else
+            echo ">>> No ICLOUD_ACCOUNTD_TOKEN secret — private inputs will fail"
+          fi
+
       - name: Setup signing key
         run: |
           if [[ -n "${{ secrets.NIX_SIGNING_KEY }}" ]]; then

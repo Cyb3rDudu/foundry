@@ -19,25 +19,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@main
-
       - name: Private source access
         # The icloud-accountd flake input is a private repo. The GitHub
         # App "ci-repo-access" (Contents:Read-only, all @Cyb3rDudu repos)
         # mints a fresh 1-hour installation token per run — no static
-        # credential lives in the repo. Locally the gh CLI token serves
-        # the same NIX_CONFIG slot.
+        # credential lives in the repo.
         uses: actions/create-github-app-token@v2
         id: app-token
         with:
           app-id: ${{ secrets.ICLOUD_APP_ID }}
           private-key: ${{ secrets.ICLOUD_APP_KEY }}
-          # generic app: all repos — each build pins what it fetches
-      - name: Wire the app token into nix
-        run: |
-          echo "NIX_CONFIG=access-tokens = github.com=${{ steps.app-token.outputs.token }}" >> "$GITHUB_ENV"
-          echo ">>> app installation token wired"
+
+      - name: Install Nix
+        # extra-conf writes the token into /etc/nix/nix.conf: flake-input
+        # tarball fetches run daemon-side on nix 3.x — a step NIX_CONFIG
+        # never reaches the daemon, the installer-written config does.
+        uses: DeterminateSystems/nix-installer-action@main
+        with:
+          extra-conf: |
+            access-tokens = github.com=${{ steps.app-token.outputs.token }}
 
       - name: Setup signing key
         run: |
@@ -62,7 +62,5 @@ jobs:
           NIXCACHE_REGISTRY_CREDENTIAL: ${{ secrets.NIXCACHE_REGISTRY_CREDENTIAL }}
           NIXCACHE_CONFIG_DIR: .
         run: |
-          nix --version
-          nix config show 2>&1 | grep -iE "token|netrc|unfree" || true
           source lib/cache-builder.sh
           full_pipeline

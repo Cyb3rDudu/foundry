@@ -30,13 +30,13 @@
   };
   hylki = {
     pname = "hylki";
-    version = "v1.50.1";
+    version = "v2.0.0";
     src = fetchFromGitHub {
       owner = "hyprlab";
       repo = "hylki";
-      rev = "v1.50.1";
+      rev = "v2.0.0";
       fetchSubmodules = false;
-      sha256 = "sha256-WKVBWaM1CFG4+OYIt4XBkgXpfEwboJH8D7m2AIsYgvA=";
+      sha256 = "sha256-6Sp3/aZwXU9S3yJ8nF5cdnt1JL/TJRvNhqjuZ31DWmU=";
     };
   };
   machines = {

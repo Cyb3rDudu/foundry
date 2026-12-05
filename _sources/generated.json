@@ -55,12 +55,12 @@
             "name": null,
             "owner": "hyprlab",
             "repo": "hylki",
-            "rev": "v1.50.1",
-            "sha256": "sha256-WKVBWaM1CFG4+OYIt4XBkgXpfEwboJH8D7m2AIsYgvA=",
+            "rev": "v2.0.0",
+            "sha256": "sha256-6Sp3/aZwXU9S3yJ8nF5cdnt1JL/TJRvNhqjuZ31DWmU=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "v1.50.1"
+        "version": "v2.0.0"
     },
     "machines": {
         "cargoLock": null,

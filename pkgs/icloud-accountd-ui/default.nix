@@ -15,7 +15,7 @@
 
 buildGoModule {
   pname = "icloud-accountd-ui";
-  version = "0.1.0";
+  version = "0.1.1";
 
   inherit src;
 
@@ -33,7 +33,7 @@ buildGoModule {
     libadwaita
   ];
 
-  vendorHash = "sha256-weJQle6vhWTwmhNHRDRZjv1ZUZEK6VpWvf1Wg5mVBRk=";
+  vendorHash = "sha256-Hvb9i1rdjVPeE1ZCkxfdgfw+WQTj7enlvSxTd8FSeQM=";
 
   # desktop entry + icons ship with the source (assets/): the Exec stays
   # a bare name — it resolves through the profile PATH at launch time,

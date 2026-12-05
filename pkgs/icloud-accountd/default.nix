@@ -11,7 +11,7 @@
 
 buildGoModule {
   pname = "icloud-accountd";
-  version = "0.1.0";
+  version = "0.1.1";
 
   inherit src;
 
@@ -26,7 +26,7 @@ buildGoModule {
     "cmd/icloud-accountd-vault"
   ];
 
-  vendorHash = "sha256-weJQle6vhWTwmhNHRDRZjv1ZUZEK6VpWvf1Wg5mVBRk=";
+  vendorHash = "sha256-Hvb9i1rdjVPeE1ZCkxfdgfw+WQTj7enlvSxTd8FSeQM=";
 
   # no tests in the closure build — the repo's test suite needs the
   # development environment (D-Bus, state fixtures) and runs in CI there

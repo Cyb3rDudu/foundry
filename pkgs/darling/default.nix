@@ -12,7 +12,7 @@
 
 python3.pkgs.buildPythonApplication {
   pname = "darling";
-  version = "0.1.0";
+  version = "0.1.1";
 
   pyproject = true;
 

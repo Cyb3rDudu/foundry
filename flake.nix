@@ -5,7 +5,7 @@
   # carries rev+hash. Auth via nix access-tokens (locally the gh CLI
   # token, on CI a PAT secret — see the workflow).
   inputs.icloud-accountd = {
-    url = "github:Cyb3rDudu/icloud-accountd/v0.1.0";
+    url = "github:Cyb3rDudu/icloud-accountd/v0.1.1";
     flake = false;
   };
   outputs = { self, nixpkgs, icloud-accountd }:

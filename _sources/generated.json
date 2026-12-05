@@ -141,7 +141,7 @@
     },
     "reims": {
         "cargoLock": null,
-        "date": "2026-11-27",
+        "date": "2026-12-05",
         "extract": null,
         "name": "reims",
         "passthru": null,
@@ -151,13 +151,13 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "3731afd9b13416a24f74ec27a90b3913aef2dcc0",
-            "sha256": "sha256-uyHosepkABTZpM6GfC66GKNF2f0L5NOGYliBjy0c6dE=",
+            "rev": "4b9cc70b3e564ee80031f429d11c83ef02d1601f",
+            "sha256": "sha256-vwH8kSaVYdpES83oScF7KTIvrtrIuV4CRPz07lv5Scw=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/steelbrain/reims-vgpu"
         },
-        "version": "3731afd9b13416a24f74ec27a90b3913aef2dcc0"
+        "version": "4b9cc70b3e564ee80031f429d11c83ef02d1601f"
     },
     "scribe": {
         "cargoLock": null,

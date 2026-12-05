@@ -85,17 +85,17 @@
   };
   reims = {
     pname = "reims";
-    version = "3731afd9b13416a24f74ec27a90b3913aef2dcc0";
+    version = "4b9cc70b3e564ee80031f429d11c83ef02d1601f";
     src = fetchgit {
       url = "https://github.com/steelbrain/reims-vgpu";
-      rev = "3731afd9b13416a24f74ec27a90b3913aef2dcc0";
+      rev = "4b9cc70b3e564ee80031f429d11c83ef02d1601f";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-uyHosepkABTZpM6GfC66GKNF2f0L5NOGYliBjy0c6dE=";
+      sha256 = "sha256-vwH8kSaVYdpES83oScF7KTIvrtrIuV4CRPz07lv5Scw=";
     };
-    date = "2026-11-27";
+    date = "2026-12-05";
   };
   scribe = {
     pname = "scribe";

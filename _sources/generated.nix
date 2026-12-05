@@ -52,10 +52,10 @@
   };
   memex = {
     pname = "memex";
-    version = "0.36.0";
+    version = "0.37.0";
     src = fetchurl {
-      url = "https://github.com/nicosuave/memex/releases/download/v0.36.0/memex-0.36.0-linux-x86_64.tar.gz";
-      sha256 = "sha256-6votHyFbo6HB2v2b8W6xD0ak/Xxmwvn0s0wg91anCHY=";
+      url = "https://github.com/nicosuave/memex/releases/download/v0.37.0/memex-0.37.0-linux-x86_64.tar.gz";
+      sha256 = "sha256-INGcYsyZAqUn1IpYhCgFOgMMnGEC/kgTYx8LPUlPOgI=";
     };
   };
   mnemosyne = {

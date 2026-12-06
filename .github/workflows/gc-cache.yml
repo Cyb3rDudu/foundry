@@ -27,8 +27,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Private source access
+        uses: actions/create-github-app-token@v2
+        id: app-token
+        with:
+          app-id: ${{ secrets.ICLOUD_APP_ID }}
+          private-key: ${{ secrets.ICLOUD_APP_KEY }}
+          owner: Cyb3rDudu
+
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@main
+        with:
+          extra-conf: |
+            access-tokens = github.com=${{ steps.app-token.outputs.token }}
 
       - name: Run garbage collection
         env:

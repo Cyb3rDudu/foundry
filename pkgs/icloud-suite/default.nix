@@ -1,6 +1,3 @@
-# icloud-for-omarchy — iCloud apps (Notes, Photos, Find My, Reminders).
-# One Rust workspace build; per-app wrappers expose individual packages.
-# Desktop files and icons come from each app's data/ directory.
 { lib
 , rustPlatform
 , fetchFromGitHub
@@ -20,16 +17,16 @@
 let
   version = "0.17.0";
 
+  src = fetchFromGitHub {
+    owner = "ferdousbhai";
+    repo = "icloud-for-omarchy";
+    rev = "v${version}";
+    hash = "sha256-wzSSH1jLtLCMOsyF2wPSChvVzW0bB+5lM/2OIWplUEQ=";
+  };
+
   workspace = rustPlatform.buildRustPackage {
     pname = "icloud-for-omarchy-workspace";
-    inherit version;
-
-    src = fetchFromGitHub {
-      owner = "ferdousbhai";
-      repo = "icloud-for-omarchy";
-      rev = "v${version}";
-      hash = "sha256-wzSSH1jLtLCMOsyF2wPSChvVzW0bB+5lM/2OIWplUEQ=";
-    };
+    inherit version src;
 
     cargoHash = "sha256-fMgXuKGHbyRplw+9ZCTjaXx8EH68ie9Ci6HNQE7DzmU=";
 
@@ -39,21 +36,14 @@ let
     doCheck = false;
 
     postInstall = ''
-      for desktop in "$sourceRoot"/notes/data/*.desktop "$sourceRoot"/photos/data/*.desktop "$sourceRoot"/findmy/data/*.desktop "$sourceRoot"/reminders/data/*.desktop; do
-        if [ -f "$desktop" ]; then
-          base="''${desktop##*/}"
-          install -Dm644 "$desktop" "$out/share/applications/$base"
-        fi
-      done
-      for dir in notes photos findmy reminders sessiond; do
-        if [ -d "$sourceRoot/$dir/data" ]; then
-          for svg in "$sourceRoot/$dir/data"/*.svg; do
-            if [ -f "$svg" ]; then
-              base="''${svg##*/}"
-              install -Dm644 "$svg" "$out/share/icons/hicolor/scalable/apps/$base"
-            fi
-          done
-        fi
+      mkdir -p $out/share/applications $out/share/icons/hicolor/scalable/apps
+      for app in notes photos findmy reminders; do
+        for f in ${src}/$app/data/*.desktop; do
+          install -Dm644 "$f" "$out/share/applications/$(basename "$f")"
+        done
+        for f in ${src}/$app/data/*.svg; do
+          install -Dm644 "$f" "$out/share/icons/hicolor/scalable/apps/$(basename "$f")"
+        done
       done
     '';
 
@@ -70,7 +60,9 @@ let
     for bin in ${builtins.toString bins}; do
       ln -s "${workspace}/bin/$bin" "$out/bin/$bin"
     done
-    ln -s "${workspace}/share" "$out/share"
+    if [ -d "${workspace}/share" ]; then
+      cp -r "${workspace}/share" "$out/share"
+    fi
   '';
 
 in

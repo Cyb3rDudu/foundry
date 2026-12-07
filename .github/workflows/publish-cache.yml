@@ -33,9 +33,7 @@ jobs:
           # requests exactly what THIS build fetches: least privilege
           # per run
           owner: Cyb3rDudu
-          repositories: >-
-            icloud-accountd
-            pve-qemu-reims
+          repositories: icloud-accountd,pve-qemu-reims
 
       - name: Install Nix
         # extra-conf writes the token into /etc/nix/nix.conf: flake-input

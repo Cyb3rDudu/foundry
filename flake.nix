@@ -18,9 +18,10 @@
         inherit system;
         config.allowUnfree = true;
       };
-      linuxPkgs = pkgs: {
+      linuxPkgs = pkgs:
+        let icloudApps = pkgs.callPackage ./pkgs/icloud-suite { };
+        in {
         hylki = pkgs.callPackage ./pkgs/hylki { };
-        icloudApps = pkgs.callPackage ./pkgs/icloud-suite { };
         inherit (icloudApps) icloud icloud-photos icloud-findmy icloud-notes icloud-reminders icloud-drive icloud-suite;
         earport = pkgs.callPackage ./pkgs/earport { };
         memex = pkgs.callPackage ./pkgs/memex { };

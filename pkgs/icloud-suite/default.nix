@@ -10,6 +10,7 @@
 , pango
 , gdk-pixbuf
 , graphene
+, sqlite
 , runCommand
 , makeWrapper
 }:
@@ -31,7 +32,7 @@ let
     cargoHash = "sha256-fMgXuKGHbyRplw+9ZCTjaXx8EH68ie9Ci6HNQE7DzmU=";
 
     nativeBuildInputs = [ pkg-config wrapGAppsHook4 ];
-    buildInputs = [ gtk4 libshumate dbus glib pango gdk-pixbuf graphene ];
+    buildInputs = [ gtk4 libshumate dbus glib pango gdk-pixbuf graphene sqlite ];
     buildFlags = [ "--workspace" "--bins" ];
     doCheck = false;
 

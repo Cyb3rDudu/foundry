@@ -27,11 +27,11 @@
 
 stdenv.mkDerivation rec {
   pname = "solidcraft";
-  version = "0.56.0";
+  version = "0.57.0";
 
   src = fetchurl {
     url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-${version}-linux-x86_64.tar.gz";
-    hash = "sha256-+s/To5pvs+ZdZLEzqAr8UAHGq8lPi+PYFIrJ6ZtHv6g=";
+    hash = "sha256-TvOfvmXy66fzuGUWCxGfNPhVcUW+kEi3519o5kDVG2c=";
   };
 
   # Verify upstream checksums deliberately (release's SHA256SUMS.txt);

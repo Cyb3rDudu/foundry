@@ -35,7 +35,7 @@ let
   pveSrc = fetchgit {
     url = "https://git.proxmox.com/git/pve-qemu.git";
     rev = "cd343f6d593756a0b3d80663f0c8ac7ca7d4b8fe";
-    hash = "sha256-kH9Hqinw3aq+u4Rl8RKfIbk/Wp0jIgePoge3Ih43+9g=";
+    hash = "sha256-ylAvzfgx/Ld0U9i5U7J9zbmBUuUGzxgIF1obJCFtEfA=";
   };
   perlEnv = perl5.withPackages (p: [ p.JSON ]);
   graphicsLibraries = [

@@ -6,6 +6,7 @@
 , perl5
 , qemu
 , proxmox-backup-qemu
+, libuuid
 , reimsDist
 , pveReimsPatchSrc
 , vulkan-loader
@@ -91,7 +92,7 @@ in
   '';
 
   nativeBuildInputs = old.nativeBuildInputs ++ [ git makeWrapper ];
-  buildInputs = old.buildInputs ++ [ proxmox-backup-qemu reimsDist ] ++ graphicsLibraries;
+  buildInputs = old.buildInputs ++ [ proxmox-backup-qemu libuuid reimsDist ] ++ graphicsLibraries;
   configureFlags = old.configureFlags ++ [
     "--enable-reims-vgpu"
     "--with-pkgversion=pve-qemu-kvm_${pveVersion}+reims"

@@ -20,8 +20,10 @@
       };
       linuxPkgs = pkgs:
         let icloudApps = pkgs.callPackage ./pkgs/icloud-suite { };
+            vesper = pkgs.callPackage ./pkgs/vesper { };
         in {
         hylki = pkgs.callPackage ./pkgs/hylki { };
+        inherit vesper;
         inherit (icloudApps) icloud icloud-photos icloud-findmy icloud-notes icloud-reminders icloud-drive icloud-suite;
         earport = pkgs.callPackage ./pkgs/earport { };
         memex = pkgs.callPackage ./pkgs/memex { };

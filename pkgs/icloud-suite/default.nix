@@ -59,10 +59,10 @@ let
 in
 {
   icloud = app "cli" [ "icloud" "icloud-sessiond" ];
-  icloud-photos = app "photos" [ "icloud-photos" ];
-  icloud-findmy = app "findmy" [ "icloud-findmy" ];
-  icloud-notes = app "notes" [ "icloud-notes" "icloud-notes-app" ];
-  icloud-reminders = app "reminders" [ "icloud-reminders" ];
-  icloud-drive = app "drive" [ "icloud-drive" ];
+  icloud-photos = app "photos" [ "icloud-photos-app" ];
+  icloud-findmy = app "findmy" [ "icloud-findmy-app" ];
+  icloud-notes = app "notes" [ "icloud-notes-app" "icloud-notes-sync" ];
+  icloud-reminders = app "reminders" [ "icloud-reminders-app" ];
+  icloud-drive = app "drive" [ "icloud-sessiond" ];
   icloud-suite = workspace;
 }

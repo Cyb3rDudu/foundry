@@ -1,5 +1,9 @@
 # foundry
 
+<p align="center">
+  <img src="assets/foundry-banner.png" alt="foundry — NixOS tool foundry" width="360">
+</p>
+
 nixos tool foundry: Nix package recipes + version pins, centrally managed.
 
 - **Recipes** live here (`pkgs/<name>/`, pinned via nvfetcher in `_sources/`).

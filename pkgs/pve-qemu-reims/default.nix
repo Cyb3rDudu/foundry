@@ -95,6 +95,9 @@ in
   buildInputs = old.buildInputs ++ [ proxmox-backup-qemu libuuid reimsDist ] ++ graphicsLibraries;
   configureFlags = old.configureFlags ++ [
     "--enable-reims-vgpu"
+    # Test-only Meson subprojects otherwise try to download in the sandbox.
+    "--disable-tests"
+    "--disable-werror"
     "--with-pkgversion=pve-qemu-kvm_${pveVersion}+reims"
   ];
 

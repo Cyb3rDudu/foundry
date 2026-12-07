@@ -1,3 +1,6 @@
+# icloud-for-omarchy — iCloud apps (Notes, Photos, Find My, Reminders).
+# One Rust workspace build; per-app wrappers expose individual packages.
+# Desktop files and icons come from each app's data/ directory.
 { lib
 , rustPlatform
 , fetchFromGitHub
@@ -12,7 +15,6 @@
 , graphene
 , sqlite
 , runCommand
-, makeWrapper
 }:
 
 let
@@ -37,47 +39,29 @@ let
     doCheck = false;
 
     postInstall = ''
-      for app in notes photos findmy reminders session; do
-        if [ -f "''${ cargoDepsCopy:-$NIX_BUILD_TOP }" ]; then :; fi
-      done
-      # desktop files and icons from the workspace's data/ dirs
-      for dir in notes photos findmy reminders sessiond; do
-        if [ -d "$sourceRoot/$dir/data" ]; then
-          for f in "$sourceRoot/$dir/data"/*.desktop; do
-            [ -f "$f" ] && install -Dm644 "$f" "$out/share/applications/$(basename "$f")"
-          done
-          for f in "$sourceRoot/$dir/data"/*.svg; do
-            [ -f "$f" ] && install -Dm644 "$f" "$out/share/icons/hicolor/scalable/apps/$(basename "$f")"
-          done
-        fi
+      install -Dm644 notes/data/icloud-notes.desktop     $out/share/applications/icloud-notes.desktop
+      install -Dm644 photos/data/icloud-photos.desktop   $out/share/applications/icloud-photos.desktop
+      install -Dm644 findmy/data/icloud-findmy.desktop   $out/share/applications/icloud-findmy.desktop
+      install -Dm644 reminders/data/icloud-reminders.desktop $out/share/applications/icloud-reminders.desktop
+      for svg in notes/data/*.svg photos/data/*.svg findmy/data/*.svg reminders/data/*.svg sessiond/data/*.svg; do
+        [ -f "$svg" ] && install -Dm644 "$svg" "$out/share/icons/hicolor/scalable/apps/$(basename "$svg")"
       done
     '';
 
     meta = {
-      description = "iCloud apps workspace (Notes, Photos, Find My, Reminders, Drive)";
+      description = "iCloud apps (Notes, Photos, Find My, Reminders)";
       homepage = "https://github.com/ferdousbhai/icloud-for-omarchy";
       license = lib.licenses.mit;
       platforms = lib.platforms.linux;
     };
   };
 
-  app = name: bins: runCommand "icloud-${name}-${version}" {
-    nativeBuildInputs = [ makeWrapper ];
-    meta = workspace.meta // { description = "iCloud ${name}"; };
-  } ''
+  app = name: bins: runCommand "icloud-${name}-${version}" { } ''
     mkdir -p $out/bin
     for bin in ${builtins.toString bins}; do
-      if [ -f "${workspace}/bin/$bin" ]; then
-        cp -s "${workspace}/bin/$bin" "$out/bin/$bin"
-      fi
+      ln -s "${workspace}/bin/$bin" "$out/bin/$bin"
     done
-    # desktop files and icons pass through from the workspace
-    for dir in "${workspace}/share/applications" "${workspace}/share/icons"; do
-      if [ -d "$dir" ]; then
-        mkdir -p "$out/share"
-        cp -rs "$dir" "$out/share/"
-      fi
-    done
+    ln -s "${workspace}/share" "$out/share"
   '';
 
 in

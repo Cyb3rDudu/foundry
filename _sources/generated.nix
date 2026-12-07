@@ -99,13 +99,13 @@
   };
   scribe = {
     pname = "scribe";
-    version = "v0.3.50";
+    version = "v0.3.52";
     src = fetchFromGitHub {
       owner = "gnacho";
       repo = "scribe";
-      rev = "v0.3.50";
+      rev = "v0.3.52";
       fetchSubmodules = false;
-      sha256 = "sha256-DTRNq/s8zjmSUitdGWDaBSLp6JM5+kPtPItFtT6hC+4=";
+      sha256 = "sha256-q8xW1hXL1xyBcRvzTC94AosneMJ+lzszfXnnJYHCvoM=";
     };
   };
   z13ctl-plus = {

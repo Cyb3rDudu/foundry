@@ -173,12 +173,12 @@
             "name": null,
             "owner": "gnacho",
             "repo": "scribe",
-            "rev": "v0.3.50",
-            "sha256": "sha256-DTRNq/s8zjmSUitdGWDaBSLp6JM5+kPtPItFtT6hC+4=",
+            "rev": "v0.3.52",
+            "sha256": "sha256-q8xW1hXL1xyBcRvzTC94AosneMJ+lzszfXnnJYHCvoM=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "v0.3.50"
+        "version": "v0.3.52"
     },
     "z13ctl-plus": {
         "cargoLock": null,

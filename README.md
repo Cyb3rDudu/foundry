@@ -20,3 +20,10 @@ nixos tool foundry: Nix package recipes + version pins, centrally managed.
 
 Recipes only reference upstream URLs and hashes; no proprietary blobs are
 committed to this repository.
+
+## Proxmox QEMU with Reims
+
+`packages.x86_64-linux.pve-qemu-reims` builds Drone's PVE 11.1.3-4 port
+on Reims QEMU 11.1.90. CI checks the Reims device, PVE command-line
+options and machine metadata before publishing. NixOS consumers can
+select the same package from Foundry's overlay.

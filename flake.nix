@@ -8,7 +8,14 @@
     url = "github:Cyb3rDudu/icloud-accountd/v0.1.3";
     flake = false;
   };
-  outputs = { self, nixpkgs, icloud-accountd }:
+  # Preserve proxmox-nixos' own tested nixpkgs pin for its PBS library.
+  inputs.proxmox-nixos.url = "github:SaumonNet/proxmox-nixos/2278f482722217c52a711362e7ced82c43153e92";
+  inputs.pve-reims-patch-src = {
+    url = "github:Cyb3rDudu/pve-qemu-reims/2f3bfc6c267eeee1cabea89d911c56c61428ed2d";
+    flake = false;
+  };
+
+  outputs = { self, nixpkgs, icloud-accountd, proxmox-nixos, pve-reims-patch-src }:
     let
       # Consumers override this via inputs.foundry.inputs.nixpkgs.follows,
       # so their pin wins and recipes evaluate against THEIR nixpkgs.
@@ -17,6 +24,11 @@
       pkgsFor = system: import nixpkgs {
         inherit system;
         config.allowUnfree = true;
+      };
+      pveReims = pkgs: reims: pkgs.callPackage ./pkgs/pve-qemu-reims {
+        reimsDist = reims.dist;
+        pveReimsPatchSrc = pve-reims-patch-src;
+        inherit (proxmox-nixos.packages.${pkgs.stdenv.hostPlatform.system}) proxmox-backup-qemu;
       };
       linuxPkgs = pkgs:
         let icloudApps = pkgs.callPackage ./pkgs/icloud-suite { };
@@ -57,9 +69,7 @@
           reims-ctl = final.callPackage ./pkgs/reims-ctl {
             reimsQemuBin = "${final.reims-vgpu.qemu}/bin/qemu-system-x86_64";
           };
-          # PVE's QEMU + the Reims device patch series. Needs proxmox-nixos'
-          # proxmox-backup-qemu, so it is built from the host configuration
-          # (see docs: the consumer passes `pveQemu`/`proxmoxBackupQemu`).
+          pve-qemu-reims = pveReims final final.reims-vgpu;
           # Proxy over the flake's own source: the script is versioned with
           # the recipes it serves (no nvfetcher self-tracking pin lag).
           nixcache-proxy = final.callPackage ./pkgs/nixcache-proxy {
@@ -79,6 +89,7 @@
           inherit (reims) dist qemu;
           reims-vgpu-dist = reims.dist;
           reims-vgpu-qemu = reims.qemu;
+          pve-qemu-reims = pveReims sys reims;
           reims-ctl = sys.callPackage ./pkgs/reims-ctl {
             reimsQemuBin = "${reims.qemu}/bin/qemu-system-x86_64";
           };

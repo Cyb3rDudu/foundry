@@ -35,6 +35,7 @@ jobs:
           owner: Cyb3rDudu
           repositories: >-
             icloud-accountd
+            pve-qemu-reims
 
       - name: Install Nix
         # extra-conf writes the token into /etc/nix/nix.conf: flake-input
@@ -44,6 +45,8 @@ jobs:
         with:
           extra-conf: |
             access-tokens = github.com=${{ steps.app-token.outputs.token }}
+            extra-substituters = https://cache.saumon.network/proxmox-nixos
+            extra-trusted-public-keys = proxmox-nixos:D9RYSWpQQC/msZUWphOY2I5RLH5Dd6yQcaHIuug7dWM=
 
       - name: Setup signing key
         run: |

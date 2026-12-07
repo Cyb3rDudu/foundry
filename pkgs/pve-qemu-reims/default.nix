@@ -116,10 +116,12 @@ in
   postInstall = (old.postInstall or "") + ''
     wrapProgram "$out/bin/qemu-system-x86_64" \
       --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath graphicsLibraries}
-    "$out/bin/qemu-system-x86_64" -cpu help \
-      | ${perlEnv}/bin/perl ${pveSrc}/debian/parse-cpu-flags.pl > "$out/share/qemu/recognized-CPUID-flags-x86_64"
+    ${perlEnv}/bin/perl ${pveSrc}/debian/parse-cpu-flags.pl \
+      "$out/bin/qemu-system-x86_64" max-x86_64-cpu > "$out/share/qemu/recognized-CPUID-flags-x86_64"
     "$out/bin/qemu-system-x86_64" -machine help \
       | ${perlEnv}/bin/perl ${pveSrc}/debian/parse-machines.pl > "$out/share/qemu/machine-versions-x86_64.json"
+    "$out/bin/qemu-system-x86_64" -cpu help \
+      | ${perlEnv}/bin/perl ${pveSrc}/debian/parse-cpu-models.pl > "$out/share/qemu/cpu-models-x86_64.json"
 
     "$out/bin/qemu-system-x86_64" --version | grep -F '11.1.90 (pve-qemu-kvm_${pveVersion}+reims)'
     "$out/bin/qemu-system-x86_64" -device help | grep -F 'name "reims-graphics-pci"'
@@ -128,6 +130,7 @@ in
     grep -E '^-loadstate[[:space:]]' pve-options
     test -s "$out/share/qemu/recognized-CPUID-flags-x86_64"
     test -s "$out/share/qemu/machine-versions-x86_64.json"
+    test -s "$out/share/qemu/cpu-models-x86_64.json"
   '';
 
   meta = old.meta // {

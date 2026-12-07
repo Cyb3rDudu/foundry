@@ -20,7 +20,8 @@
       };
       linuxPkgs = pkgs: {
         hylki = pkgs.callPackage ./pkgs/hylki { };
-        icloud-suite = pkgs.callPackage ./pkgs/icloud-suite { };
+        icloudApps = pkgs.callPackage ./pkgs/icloud-suite { };
+        inherit (icloudApps) icloud icloud-photos icloud-findmy icloud-notes icloud-reminders icloud-drive icloud-suite;
         earport = pkgs.callPackage ./pkgs/earport { };
         memex = pkgs.callPackage ./pkgs/memex { };
         mnemosyne = pkgs.callPackage ./pkgs/mnemosyne { };

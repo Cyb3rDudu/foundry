@@ -20,6 +20,7 @@
       };
       linuxPkgs = pkgs: {
         hylki = pkgs.callPackage ./pkgs/hylki { };
+        icloud-suite = pkgs.callPackage ./pkgs/icloud-suite { };
         earport = pkgs.callPackage ./pkgs/earport { };
         memex = pkgs.callPackage ./pkgs/memex { };
         mnemosyne = pkgs.callPackage ./pkgs/mnemosyne { };

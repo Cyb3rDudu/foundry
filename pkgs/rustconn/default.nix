@@ -32,13 +32,13 @@
 # aws-lc-sys builds its bundled aws-lc: needs cmake + clang.
 rustPlatform.buildRustPackage rec {
   pname = "rustconn";
-  version = "0.24.10";
+  version = "0.27.1";
 
   src = fetchFromGitHub {
     owner = "totoshko88";
     repo = "RustConn";
     tag = "v${version}";
-    hash = "sha256-AfcGyjuIF+kRjDuhjxWqKa4mUuq1EDLE6apq8oXrou8=";
+    hash = "sha256-PPoQil2uI/RF27xThF5VMJ4YMU5qX9Rqm0N+mqQ8Ixo=";
   };
 
   cargoDeps = rustPlatform.importCargoLock {

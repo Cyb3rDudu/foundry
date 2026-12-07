@@ -39,12 +39,21 @@ let
     doCheck = false;
 
     postInstall = ''
-      install -Dm644 notes/data/icloud-notes.desktop     $out/share/applications/icloud-notes.desktop
-      install -Dm644 photos/data/icloud-photos.desktop   $out/share/applications/icloud-photos.desktop
-      install -Dm644 findmy/data/icloud-findmy.desktop   $out/share/applications/icloud-findmy.desktop
-      install -Dm644 reminders/data/icloud-reminders.desktop $out/share/applications/icloud-reminders.desktop
-      for svg in notes/data/*.svg photos/data/*.svg findmy/data/*.svg reminders/data/*.svg sessiond/data/*.svg; do
-        [ -f "$svg" ] && install -Dm644 "$svg" "$out/share/icons/hicolor/scalable/apps/$(basename "$svg")"
+      for desktop in "$sourceRoot"/notes/data/*.desktop "$sourceRoot"/photos/data/*.desktop "$sourceRoot"/findmy/data/*.desktop "$sourceRoot"/reminders/data/*.desktop; do
+        if [ -f "$desktop" ]; then
+          base="''${desktop##*/}"
+          install -Dm644 "$desktop" "$out/share/applications/$base"
+        fi
+      done
+      for dir in notes photos findmy reminders sessiond; do
+        if [ -d "$sourceRoot/$dir/data" ]; then
+          for svg in "$sourceRoot/$dir/data"/*.svg; do
+            if [ -f "$svg" ]; then
+              base="''${svg##*/}"
+              install -Dm644 "$svg" "$out/share/icons/hicolor/scalable/apps/$base"
+            fi
+          done
+        fi
       done
     '';
 

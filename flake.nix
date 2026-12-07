@@ -57,6 +57,10 @@
           reims-ctl = final.callPackage ./pkgs/reims-ctl {
             reimsQemuBin = "${final.reims-vgpu.qemu}/bin/qemu-system-x86_64";
           };
+          # The same QEMU fork, presented the way Proxmox VE execs it.
+          pve-qemu-reims = final.callPackage ./pkgs/pve-qemu-reims {
+            qemu = final.reims-vgpu.qemu;
+          };
           # Proxy over the flake's own source: the script is versioned with
           # the recipes it serves (no nvfetcher self-tracking pin lag).
           nixcache-proxy = final.callPackage ./pkgs/nixcache-proxy {
@@ -78,6 +82,9 @@
           reims-vgpu-qemu = reims.qemu;
           reims-ctl = sys.callPackage ./pkgs/reims-ctl {
             reimsQemuBin = "${reims.qemu}/bin/qemu-system-x86_64";
+          };
+          pve-qemu-reims = sys.callPackage ./pkgs/pve-qemu-reims {
+            qemu = reims.qemu;
           };
           default = self.packages.x86_64-linux.z13ctl-plus;
         };

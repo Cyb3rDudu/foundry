@@ -11,27 +11,28 @@
 , gdk-pixbuf
 , graphene
 , sqlite
+, webkitgtk_6_0
 , runCommand
 }:
 
 let
-  version = "0.17.0";
+  version = "0.19.0";
 
   src = fetchFromGitHub {
     owner = "ferdousbhai";
     repo = "icloud-for-omarchy";
     rev = "v${version}";
-    hash = "sha256-wzSSH1jLtLCMOsyF2wPSChvVzW0bB+5lM/2OIWplUEQ=";
+    hash = "sha256-xxkmXqG5fEuGOkuuwAtKr6UXgSjnMLBcRtUBbVBClhY=";
   };
 
   workspace = rustPlatform.buildRustPackage {
     pname = "icloud-for-omarchy-workspace";
     inherit version src;
 
-    cargoHash = "sha256-fMgXuKGHbyRplw+9ZCTjaXx8EH68ie9Ci6HNQE7DzmU=";
+    cargoHash = "sha256-59ZaoojOHH55byUP9s1mM0h0m8PzTahyDu9qn4P1SVo=";
 
     nativeBuildInputs = [ pkg-config wrapGAppsHook4 ];
-    buildInputs = [ gtk4 libshumate dbus glib pango gdk-pixbuf graphene sqlite ];
+    buildInputs = [ gtk4 libshumate dbus glib pango gdk-pixbuf graphene sqlite webkitgtk_6_0 ];
     buildFlags = [ "--workspace" "--bins" ];
     doCheck = false;
 

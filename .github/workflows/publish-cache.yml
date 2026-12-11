@@ -46,6 +46,14 @@ jobs:
             extra-substituters = https://cache.saumon.network/proxmox-nixos
             extra-trusted-public-keys = proxmox-nixos:D9RYSWpQQC/msZUWphOY2I5RLH5Dd6yQcaHIuug7dWM=
 
+      - name: Prefetch flake inputs
+        # The 1-hour app token dies mid-run on long rebuilds (nixpkgs
+        # bumps run 70+ min); late flake-input tarball fetches then hit
+        # api.github.com with an expired token and 401. Materialize every
+        # input now, while the token is fresh — the build queue afterwards
+        # never touches the GitHub API.
+        run: nix flake archive --quiet
+
       - name: Setup signing key
         run: |
           if [[ -n "${{ secrets.NIX_SIGNING_KEY }}" ]]; then

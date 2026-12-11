@@ -52,7 +52,13 @@ jobs:
         # api.github.com with an expired token and 401. Materialize every
         # input now, while the token is fresh — the build queue afterwards
         # never touches the GitHub API.
-        run: nix flake archive --quiet
+        # drvPath forcing also fires every recipe-level eval-time fetch
+        # (builtins.fetchTree sources) inside the token window; later
+        # per-package builds hit the eval cache and never re-fetch.
+        run: |
+          nix flake archive --quiet
+          nix eval .#packages.x86_64-linux \
+            --apply 'ps: builtins.deepSeq (builtins.mapAttrs (_: p: p.drvPath or null) ps) null' >/dev/null
 
       - name: Setup signing key
         run: |

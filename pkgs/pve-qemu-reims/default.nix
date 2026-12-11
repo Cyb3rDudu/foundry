@@ -1,5 +1,6 @@
 # Drone's working PVE 11.1.3-4 port on Reims QEMU 11.1.90.
 { lib
+, fetchFromGitHub
 , fetchgit
 , git
 , makeWrapper
@@ -74,12 +75,11 @@ in
 }).overrideAttrs (old: {
   pname = "pve-qemu-reims";
   version = pveVersion;
-  src = builtins.fetchTree {
-    type = "github";
+  src = fetchFromGitHub {
     owner = "steelbrain";
     repo = "qemu-reims-vgpu";
     rev = "c352e26fb7d62e2b20cb826d4b0552f8e511190f";
-    narHash = "sha256-5uANnxCHgwk1Ea0UPztv8i9EEcRh3F6/PeT20PAfejc=";
+    hash = "sha256-5uANnxCHgwk1Ea0UPztv8i9EEcRh3F6/PeT20PAfejc=";
   };
   sourceRoot = "source";
 

@@ -102,29 +102,11 @@
         "type": "github"
       }
     },
-    "pve-reims-patch-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796650901,
-        "narHash": "sha256-CBIgi5li+KHGtL9afuxs6JvLmEDo5kiUqsJhKmPQXBI=",
-        "owner": "Cyb3rDudu",
-        "repo": "pve-qemu-reims",
-        "rev": "2f3bfc6c267eeee1cabea89d911c56c61428ed2d",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Cyb3rDudu",
-        "repo": "pve-qemu-reims",
-        "rev": "2f3bfc6c267eeee1cabea89d911c56c61428ed2d",
-        "type": "github"
-      }
-    },
     "root": {
       "inputs": {
         "icloud-accountd": "icloud-accountd",
         "nixpkgs": "nixpkgs",
-        "proxmox-nixos": "proxmox-nixos",
-        "pve-reims-patch-src": "pve-reims-patch-src"
+        "proxmox-nixos": "proxmox-nixos"
       }
     },
     "systems": {

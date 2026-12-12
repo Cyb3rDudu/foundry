@@ -10,12 +10,8 @@
   };
   # Preserve proxmox-nixos' own tested nixpkgs pin for its PBS library.
   inputs.proxmox-nixos.url = "github:SaumonNet/proxmox-nixos/2278f482722217c52a711362e7ced82c43153e92";
-  inputs.pve-reims-patch-src = {
-    url = "github:Cyb3rDudu/pve-qemu-reims/2f3bfc6c267eeee1cabea89d911c56c61428ed2d";
-    flake = false;
-  };
 
-  outputs = { self, nixpkgs, icloud-accountd, proxmox-nixos, pve-reims-patch-src }:
+  outputs = { self, nixpkgs, icloud-accountd, proxmox-nixos }:
     let
       # Consumers override this via inputs.foundry.inputs.nixpkgs.follows,
       # so their pin wins and recipes evaluate against THEIR nixpkgs.
@@ -27,7 +23,6 @@
       };
       pveReims = pkgs: reims: pkgs.callPackage ./pkgs/pve-qemu-reims {
         reimsDist = reims.dist;
-        pveReimsPatchSrc = pve-reims-patch-src;
         inherit (proxmox-nixos.packages.${pkgs.stdenv.hostPlatform.system}) proxmox-backup-qemu;
       };
       linuxPkgs = pkgs:

@@ -54,6 +54,7 @@
           src = icloud-accountd;
         };
         solidcraft = pkgs.callPackage ./pkgs/solidcraft { };
+        pve-fake-subscription = pkgs.callPackage ./pkgs/pve-fake-subscription { };
         rustconn = pkgs.callPackage ./pkgs/rustconn { };
         opensound = pkgs.callPackage ./pkgs/opensound { };
       };

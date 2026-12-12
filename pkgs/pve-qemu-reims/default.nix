@@ -9,6 +9,7 @@
 , proxmox-backup-qemu
 , libuuid
 , reimsDist
+, pveDroneSrc
 , vulkan-loader
 , wayland
 , libxkbcommon
@@ -74,16 +75,10 @@ in
 }).overrideAttrs (old: {
   pname = "pve-qemu-reims";
   version = pveVersion;
-  # The exact tree the working drone binary was built from. It starts at a
-  # squashed root commit that already carries Reims work, so neither a diff
-  # against upstream qemu nor against the Reims fork applies to it. The tree is
-  # therefore published as a git branch (Cyb3rDudu/pve-qemu-reims, drone-src);
-  # fetchgit honours access-tokens, which a release asset download would not.
-  src = fetchgit {
-    url = "https://github.com/Cyb3rDudu/pve-qemu-reims.git";
-    rev = "633b4111654ef7a673dc26ac2218a5b6adfd3c14";
-    hash = "sha256-ncxtSf/OtsvqBPbZDEWCgpJtNX+uGNj42TUbvrEMpzY=";
-  };
+  # The exact tree the working drone binary was built from, delivered as a flake
+  # input: its content starts at a squashed root commit that already carries
+  # Reims work, so no patch applies to upstream qemu or to the Reims fork.
+  src = pveDroneSrc;
 
   # Nixpkgs' patches target its own QEMU release; this tree is the Drone port.
   patches = [ ];

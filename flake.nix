@@ -8,10 +8,18 @@
     url = "github:Cyb3rDudu/icloud-accountd/v0.1.3";
     flake = false;
   };
+  # The exact source tree the drone QEMU binary was built from (branch drone-src
+  # of the private patches repository). As a flake input, nix fetches it with the
+  # access-tokens, and `nix flake archive` materialises it inside the CI token
+  # window — a recipe-level fetchgit would run unauthenticated in the sandbox.
+  inputs.pve-drone-src = {
+    url = "github:Cyb3rDudu/pve-qemu-reims/633b4111654ef7a673dc26ac2218a5b6adfd3c14";
+    flake = false;
+  };
   # Preserve proxmox-nixos' own tested nixpkgs pin for its PBS library.
   inputs.proxmox-nixos.url = "github:Cyb3rDudu/proxmox-nixos/d182ebf";
 
-  outputs = { self, nixpkgs, icloud-accountd, proxmox-nixos }:
+  outputs = { self, nixpkgs, icloud-accountd, proxmox-nixos, pve-drone-src }:
     let
       # Consumers override this via inputs.foundry.inputs.nixpkgs.follows,
       # so their pin wins and recipes evaluate against THEIR nixpkgs.
@@ -24,6 +32,7 @@
       pveReims = pkgs: reims: pkgs.callPackage ./pkgs/pve-qemu-reims {
         reimsDist = reims.dist;
         inherit (proxmox-nixos.packages.${pkgs.stdenv.hostPlatform.system}) proxmox-backup-qemu;
+        pveDroneSrc = pve-drone-src;
       };
       linuxPkgs = pkgs:
         let icloudApps = pkgs.callPackage ./pkgs/icloud-suite { };

@@ -102,11 +102,29 @@
         "type": "github"
       }
     },
+    "pve-drone-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797078998,
+        "narHash": "sha256-mHwjF/qUyK2GLQkvi/v1Kt6yvefivorbYR4pEeppLi8=",
+        "owner": "Cyb3rDudu",
+        "repo": "pve-qemu-reims",
+        "rev": "633b4111654ef7a673dc26ac2218a5b6adfd3c14",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Cyb3rDudu",
+        "repo": "pve-qemu-reims",
+        "rev": "633b4111654ef7a673dc26ac2218a5b6adfd3c14",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "icloud-accountd": "icloud-accountd",
         "nixpkgs": "nixpkgs",
-        "proxmox-nixos": "proxmox-nixos"
+        "proxmox-nixos": "proxmox-nixos",
+        "pve-drone-src": "pve-drone-src"
       }
     },
     "systems": {

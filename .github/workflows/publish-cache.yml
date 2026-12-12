@@ -59,6 +59,10 @@ jobs:
           nix flake archive --quiet
           nix eval .#packages.x86_64-linux \
             --apply 'ps: builtins.deepSeq (builtins.mapAttrs (_: p: p.drvPath or null) ps) null' >/dev/null
+          # Forcing drvPaths does not fetch sources; a src that is a git fetch
+          # would then be pulled during the build, after the token expired.
+          # Realise them here, inside the window.
+          nix build --no-link --print-out-paths .#packages.x86_64-linux.pve-qemu-reims.src
 
       - name: Setup signing key
         run: |

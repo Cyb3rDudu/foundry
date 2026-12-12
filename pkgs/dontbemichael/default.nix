@@ -1,8 +1,8 @@
 { lib
 , buildNpmPackage
 , fetchFromGitHub
-, fetchurl
 , nodejs_22
+, electron
 , node-gyp
 , python3
 , unzip
@@ -20,21 +20,14 @@
 
 # dontbemichael — Electron multi-agent harness (Michael, an office manager
 # running Claude Code agents). Upstream ships mac/win only; this recipe
-# builds the Linux target from source. Electron 32 is EOL in nixpkgs, so
-# the runtime binary and node headers pin to upstream 32.3.3 (ABI-exact
-# for better-sqlite3 and node-pty, rebuilt via node-gyp --tarball).
+# builds the Linux target from source. Runtime is nixpkgs' patched
+# electron (the raw upstream 32.3.3 binary traps on current kernel/glibc);
+# native modules rebuild against the matching electron headers.
 let
-  electronVersion = "32.3.3";
-
-  electron-dist = fetchurl {
-    url = "https://github.com/electron/electron/releases/download/v${electronVersion}/electron-v${electronVersion}-linux-x64.zip";
-    hash = "sha256-Dh8VQEkuSOO4gF+HxQlsO5mZXEwbWB7lfpyDZTi66BM=";
-  };
-
-  node-headers = fetchurl {
-    url = "https://electronjs.org/headers/v${electronVersion}/node-v${electronVersion}-headers.tar.gz";
-    hash = "sha256-Kl3wdfmRbmSo4pC+yxV91O11GqScmvY11059QB2iVI0=";
-  };
+  # nixpkgs' electron carries its own NODE_MODULE_VERSION (150); upstream
+  # header tarballs (137) produce modules the runtime rejects. passthru
+  # .headers is always ABI-identical to the electron we ship as runtime.
+  node-headers = electron.passthru.headers;
 in
 buildNpmPackage rec {
   pname = "dontbemichael";
@@ -55,8 +48,15 @@ buildNpmPackage rec {
   env.ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
   npmFlags = [ "--ignore-scripts" ];
 
+  # Linux: ChatGPT-style merged titlebar — hide the GTK frame, overlay the
+  # system window controls on the app's own drag bar (the app ships macOS
+  # hiddenInset styling whose Linux fallback is the plain GTK titlebar).
+  postPatch = ''
+    substituteInPlace src/main/index.ts \
+      --replace-fail "titleBarStyle: 'hiddenInset'," "titleBarStyle: 'hidden', titleBarOverlay: { color: '#FFF8E7', symbolColor: '#5b5040', height: 40 },"
+  '';
+
   nativeBuildInputs = [
-    unzip
     makeWrapper
     autoPatchelfHook
     wrapGAppsHook3
@@ -78,7 +78,8 @@ buildNpmPackage rec {
     export npm_config_build_from_source=true
     for m in better-sqlite3 node-pty; do
       echo ">>> node-gyp rebuild: $m"
-      ( cd node_modules/$m && ../../.bin/node-gyp rebuild --tarball headers --release ) ||       ( cd node_modules/$m && node-gyp rebuild --tarball headers --release )
+      ( cd node_modules/$m && ../../.bin/node-gyp rebuild --nodedir ${node-headers} --release ) || \
+      ( cd node_modules/$m && node-gyp rebuild --nodedir ${node-headers} --release )
     done
   '';
 
@@ -99,12 +100,8 @@ buildNpmPackage rec {
     mkdir -p $out/lib/dontbemichael
     cp -r out package.json node_modules $out/lib/dontbemichael/
 
-    mkdir -p $out/lib/dontbemichael-electron
-    unzip -q ${electron-dist} -d $out/lib/dontbemichael-electron
-    chmod +x $out/lib/dontbemichael-electron/electron
-
     mkdir -p $out/bin
-    makeWrapper $out/lib/dontbemichael-electron/electron $out/bin/dontbemichael \
+    makeWrapper ${electron}/bin/electron $out/bin/dontbemichael \
       --add-flags "--no-sandbox" \
       --add-flags "$out/lib/dontbemichael"
 

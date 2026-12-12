@@ -88,17 +88,17 @@
         "utils": "utils"
       },
       "locked": {
-        "lastModified": 1796624781,
-        "narHash": "sha256-Kvvi+Y85mRbYGvejIpVKARN0sHAfCRt4yHPXm71VORs=",
-        "owner": "SaumonNet",
+        "lastModified": 1797071352,
+        "narHash": "sha256-kd1cwnIbVT6muos+DfZRcxI3F353JPHV2uKaZY8xWpQ=",
+        "owner": "Cyb3rDudu",
         "repo": "proxmox-nixos",
-        "rev": "2278f482722217c52a711362e7ced82c43153e92",
+        "rev": "d182ebf4eb1bed7a4b1663d518473c9e3bfde61b",
         "type": "github"
       },
       "original": {
-        "owner": "SaumonNet",
+        "owner": "Cyb3rDudu",
+        "ref": "d182ebf",
         "repo": "proxmox-nixos",
-        "rev": "2278f482722217c52a711362e7ced82c43153e92",
         "type": "github"
       }
     },

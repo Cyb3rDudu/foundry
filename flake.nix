@@ -9,7 +9,7 @@
     flake = false;
   };
   # Preserve proxmox-nixos' own tested nixpkgs pin for its PBS library.
-  inputs.proxmox-nixos.url = "github:SaumonNet/proxmox-nixos/2278f482722217c52a711362e7ced82c43153e92";
+  inputs.proxmox-nixos.url = "github:Cyb3rDudu/proxmox-nixos/d182ebf";
 
   outputs = { self, nixpkgs, icloud-accountd, proxmox-nixos }:
     let
@@ -76,8 +76,17 @@
         let
           sys = pkgsFor "x86_64-linux";
           reims = sys.callPackage ./pkgs/reims-vgpu { };
+          # The PVE set as drone evaluates it: the fork's packages against the
+          # fleet nixpkgs, which is what makes the store paths identical to the
+          # ones the host asks for. dr*one* overrides pve-qemu-server with the
+          # Reims QEMU on top of this, so that one stays host-local.
+          pve = import (proxmox-nixos.outPath + "/pkgs") { pkgs = sys; };
         in
         linuxPkgs sys // {
+          inherit (pve) pve-rs pve-manager pve-common pve-storage pve-access-control
+            pve-cluster pve-guest-common pve-http-server pve-firewall pve-container
+            pve-docs pve-network pve-apiclient pve-ha-manager pve-qemu-server
+            pve-novnc pve-xtermjs;
           nixcache-proxy = sys.callPackage ./pkgs/nixcache-proxy {
             src = self.outPath;
           };

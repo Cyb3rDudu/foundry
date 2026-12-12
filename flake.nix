@@ -8,18 +8,14 @@
     url = "github:Cyb3rDudu/icloud-accountd/v0.1.3";
     flake = false;
   };
-  # The exact source tree the drone QEMU binary was built from (branch drone-src
-  # of the private patches repository). As a flake input, nix fetches it with the
-  # access-tokens, and `nix flake archive` materialises it inside the CI token
-  # window — a recipe-level fetchgit would run unauthenticated in the sandbox.
-  inputs.pve-drone-src = {
-    url = "github:Cyb3rDudu/pve-qemu-reims/633b4111654ef7a673dc26ac2218a5b6adfd3c14";
+  # Preserve proxmox-nixos' own tested nixpkgs pin for its PBS library.
+  inputs.proxmox-nixos.url = "github:SaumonNet/proxmox-nixos/2278f482722217c52a711362e7ced82c43153e92";
+  inputs.pve-reims-patch-src = {
+    url = "github:Cyb3rDudu/pve-qemu-reims/2f3bfc6c267eeee1cabea89d911c56c61428ed2d";
     flake = false;
   };
-  # Preserve proxmox-nixos' own tested nixpkgs pin for its PBS library.
-  inputs.proxmox-nixos.url = "github:Cyb3rDudu/proxmox-nixos/d182ebf";
 
-  outputs = { self, nixpkgs, icloud-accountd, proxmox-nixos, pve-drone-src }:
+  outputs = { self, nixpkgs, icloud-accountd, proxmox-nixos, pve-reims-patch-src }:
     let
       # Consumers override this via inputs.foundry.inputs.nixpkgs.follows,
       # so their pin wins and recipes evaluate against THEIR nixpkgs.
@@ -31,8 +27,8 @@
       };
       pveReims = pkgs: reims: pkgs.callPackage ./pkgs/pve-qemu-reims {
         reimsDist = reims.dist;
+        pveReimsPatchSrc = pve-reims-patch-src;
         inherit (proxmox-nixos.packages.${pkgs.stdenv.hostPlatform.system}) proxmox-backup-qemu;
-        pveDroneSrc = pve-drone-src;
       };
       linuxPkgs = pkgs:
         let icloudApps = pkgs.callPackage ./pkgs/icloud-suite { };
@@ -85,16 +81,8 @@
         let
           sys = pkgsFor "x86_64-linux";
           reims = sys.callPackage ./pkgs/reims-vgpu { };
-          # The PVE set as drone evaluates it: the fork's packages against the
-          # fleet nixpkgs, which is what makes the store paths identical to the
-          # ones the host asks for. dr*one* overrides pve-qemu-server with the
-          # Reims QEMU on top of this, so that one stays host-local.
-          pve = import (proxmox-nixos.outPath + "/pkgs") { pkgs = sys; };
         in
         linuxPkgs sys // {
-          # The PVE stack itself is built by drone from the fork; only the QEMU
-          # is published here, since that is the expensive artifact.
-          inherit (pve) pve-rs;
           nixcache-proxy = sys.callPackage ./pkgs/nixcache-proxy {
             src = self.outPath;
           };

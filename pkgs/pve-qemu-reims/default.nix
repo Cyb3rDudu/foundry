@@ -1,6 +1,6 @@
 # Drone's working PVE 11.1.3-4 port on Reims QEMU 11.1.90.
 { lib
-, fetchurl
+, fetchFromGitHub
 , fetchgit
 , git
 , makeWrapper
@@ -9,7 +9,7 @@
 , proxmox-backup-qemu
 , libuuid
 , reimsDist
-, pveDroneSrc
+, pveReimsPatchSrc
 , vulkan-loader
 , wayland
 , libxkbcommon
@@ -75,14 +75,19 @@ in
 }).overrideAttrs (old: {
   pname = "pve-qemu-reims";
   version = pveVersion;
-  # The exact tree the working drone binary was built from, delivered as a flake
-  # input: its content starts at a squashed root commit that already carries
-  # Reims work, so no patch applies to upstream qemu or to the Reims fork.
-  src = pveDroneSrc;
+  src = fetchFromGitHub {
+    owner = "steelbrain";
+    repo = "qemu-reims-vgpu";
+    rev = "c352e26fb7d62e2b20cb826d4b0552f8e511190f";
+    hash = "sha256-5uANnxCHgwk1Ea0UPztv8i9EEcRh3F6/PeT20PAfejc=";
+  };
+  sourceRoot = "source";
 
-  # Nixpkgs' patches target its own QEMU release; this tree is the Drone port.
+  # Nixpkgs' patches target its QEMU 11.1.2 release. The checked port is
+  # based on the exact Reims fork revision above.
   patches = [ ];
   postPatch = ''
+    git apply --whitespace=nowarn ${pveReimsPatchSrc}/drone-pve-11.1.3-4.patch
     cp ${proxmox-backup-qemu}/lib/proxmox-backup-qemu.h .
   '';
 

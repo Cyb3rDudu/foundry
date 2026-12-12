@@ -83,10 +83,14 @@
           pve = import (proxmox-nixos.outPath + "/pkgs") { pkgs = sys; };
         in
         linuxPkgs sys // {
-          inherit (pve) pve-rs pve-manager pve-common pve-storage pve-access-control
-            pve-cluster pve-guest-common pve-http-server pve-firewall pve-container
-            pve-docs pve-network pve-apiclient pve-ha-manager pve-qemu-server
-            pve-novnc pve-xtermjs;
+          # Only what evaluates here: pve-manager, pve-storage, pve-ha-manager and
+          # the stock pve-qemu-server pull in proxmox-nixos' pve-qemu, whose
+          # recipe still passes qemu.override { glusterfsSupport = …; } — an
+          # argument the fleet nixpkgs no longer has. drone overrides the first
+          # three anyway, and pve-qemu is replaced by the Reims build.
+          inherit (pve) pve-rs pve-common pve-access-control pve-cluster
+            pve-guest-common pve-http-server pve-firewall pve-container pve-docs
+            pve-network pve-apiclient pve-novnc pve-xtermjs;
           nixcache-proxy = sys.callPackage ./pkgs/nixcache-proxy {
             src = self.outPath;
           };

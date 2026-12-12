@@ -4,6 +4,7 @@
 { lib
 , stdenv
 , fetchFromGitHub
+, python3
 }:
 
 stdenv.mkDerivation {
@@ -16,6 +17,10 @@ stdenv.mkDerivation {
     rev = "c7823ee37e76f3d189c2e0e0de2659bd559c4f6b";
     hash = "sha256-1RZI7pnczwU8BbD5jWcF3L7VDoTYtHqNw/PVLDcM/Do=";
   };
+
+  # patchShebangs rewrites the `#!/usr/bin/env python3` line, which needs the
+  # interpreter present at build time.
+  nativeBuildInputs = [ python3 ];
 
   dontBuild = true;
 

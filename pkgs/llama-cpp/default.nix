@@ -37,11 +37,15 @@ cudaPkgs.llama-cpp.overrideAttrs (old: {
   inherit src;
 
   # Upstream moved the web UI out of the tree (llama.app); the nixpkgs
-  # npm build expects tools/ui, which no longer exists on master. Skip
-  # the npm machinery — this package only needs the server binaries for
-  # the OpenAI-compatible API behind llama-swap.
+  # recipe still pushd's into tools/ui for an npm build, which fails on
+  # master. The package only needs the server binaries for the
+  # OpenAI-compatible API behind llama-swap, so strip the npm machinery
+  # entirely: no UI build step, no npm cache hook, no node runtime.
   npmDeps = pkgs.emptyDirectory;
   preConfigure = "";
+  nativeBuildInputs = builtins.filter
+    (p: !(pkgs.lib.hasInfix "npm-config-hook" "${p}"))
+    (old.nativeBuildInputs or [ ]);
 
   cmakeFlags = (old.cmakeFlags or [ ]) ++ [
     "-DGGML_CUDA_FA_ALL_QUANTS=ON"

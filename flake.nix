@@ -5,7 +5,7 @@
   # carries rev+hash. Auth via nix access-tokens (locally the gh CLI
   # token, on CI a PAT secret — see the workflow).
   inputs.icloud-accountd = {
-    url = "github:Cyb3rDudu/icloud-accountd/v0.1.3";
+    url = "github:Cyb3rDudu/icloud-accountd/v0.1.4";
     flake = false;
   };
   # Preserve proxmox-nixos' own tested nixpkgs pin for its PBS library.

@@ -70,6 +70,25 @@ buildNpmPackage rec {
     # width so theme/settings icons don't sit under the window buttons.
     substituteInPlace src/renderer/src/shell/TopBar.tsx \
       --replace-fail "paddingInlineStart: 88, paddingInlineEnd: 16," "paddingInlineStart: 16, paddingInlineEnd: 158,"
+    # Upstream ships codex/gemini fully wired but disabled (BUILD_ENGINES
+    # lists only claude); the presets are complete, the flag is the gate.
+    substituteInPlace src/shared/agentProvider.ts \
+      --replace-fail "BUILD_ENGINES: readonly AgentProvider[] = ['claude'];" "BUILD_ENGINES: readonly AgentProvider[] = ['claude', 'codex', 'gemini'];"
+    # Router setups (ANTHROPIC_BASE_URL/AUTH_TOKEN via shell functions) are
+    # invisible to the direct spawn the auth check uses, while the agent PTYs
+    # run the same interactive shell and work. Route the check through bash -ic
+    # so `claude auth status` sees the router login the agents actually use.
+    substituteInPlace src/main/engineSetup.ts \
+      --replace-fail "return { file: path, args: ['auth', 'status', '--json'], verbatim: false };" "return { file: 'bash', args: ['-ic', '\"' + path + '\" auth status --json'], verbatim: false };"
+    # Follow the app theme: recolor the WCO overlay when the theme flips
+    # (config:update carries terminalTheme) and when a window is created.
+    substituteInPlace src/main/index.ts \
+      --replace-fail "function createWindow(): BrowserWindow {" "const titleBarTheme = (t: unknown) => (t === 'dark' ? { color: '#1B1A26', symbolColor: '#E8E6F0' } : { color: '#FFF8E7', symbolColor: '#5b5040' });
+function createWindow(): BrowserWindow {" \
+      --replace-fail "win.on('focus', () => { mainWindow = win; });" "win.on('focus', () => { mainWindow = win; });
+  try { win.setTitleBarOverlay(titleBarTheme(readConfig().terminalTheme)); } catch { /* not WCO */ }" \
+      --replace-fail "if (patch && typeof patch === 'object' && 'embeddingModel' in patch" "if (patch && typeof patch === 'object' && 'terminalTheme' in patch) { for (const w of allWindows) { try { w.setTitleBarOverlay(titleBarTheme(patch.terminalTheme)); } catch { /* not WCO */ } } }
+  if (patch && typeof patch === 'object' && 'embeddingModel' in patch"
   '';
 
   nativeBuildInputs = [

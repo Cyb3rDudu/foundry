@@ -12,33 +12,57 @@
 , graphene
 , sqlite
 , webkitgtk_6_0
+, aws-lc
 , runCommand
 }:
 
 let
-  version = "0.19.0";
+  version = "0.21.1";
 
   src = fetchFromGitHub {
     owner = "ferdousbhai";
     repo = "icloud-for-omarchy";
     rev = "v${version}";
-    hash = "sha256-xxkmXqG5fEuGOkuuwAtKr6UXgSjnMLBcRtUBbVBClhY=";
+    hash = "sha256-wkLskwCqbpw5ci4g28RjPfABQ+18YtOpFti6S1WmIJs=";
   };
+
+  # omui (the workspace's UI kit, a cargo git dependency) draws header bars
+  # without window buttons: Omarchy's compositor closes and arranges windows,
+  # so buttons are dead weight there. Under GNOME the same windows carry no
+  # close or maximize affordance at all, because GTK4 does client-side
+  # decorations and Mutter draws nothing on top. The patch makes the buttons
+  # the default and `OMUI_TITLE_BUTTONS=0` restore upstream behaviour:
+  # - omui::header keeps its window buttons when used as a title bar;
+  # - omui::claim_titlebar installs a real header bar instead of the hidden
+  #   placeholder, so split-view windows get one too.
+  # Applied to the vendored git checkout at preBuild: fetchCargoVendor lays
+  # git dependencies under vendor/source-git-*/omui-*/ with empty checksums,
+  # so cargo accepts the patched source without touching the lock.
+  omuiTitleButtonsPatch = ./omui-title-buttons.patch;
 
   workspace = rustPlatform.buildRustPackage {
     pname = "icloud-for-omarchy-workspace";
     inherit version src;
 
-    cargoHash = "sha256-59ZaoojOHH55byUP9s1mM0h0m8PzTahyDu9qn4P1SVo=";
+    cargoHash = "sha256-f7oTaTtvdoOfjIsdT+pgaeww8lelSqJUPq0dH12mBaE=";
 
     nativeBuildInputs = [ pkg-config wrapGAppsHook4 ];
-    buildInputs = [ gtk4 libshumate dbus glib pango gdk-pixbuf graphene sqlite webkitgtk_6_0 ];
+    buildInputs = [ gtk4 libshumate dbus glib pango gdk-pixbuf graphene sqlite webkitgtk_6_0 aws-lc ];
     buildFlags = [ "--workspace" "--bins" ];
     doCheck = false;
 
+    preBuild = ''
+      omuiShell="$(find "$NIX_BUILD_TOP" -type f -path '*/source-git-*/omui-*/src/shell.rs' | head -n1)"
+      if [ -z "$omuiShell" ]; then
+        echo "omui vendored source not found under $NIX_BUILD_TOP" >&2
+        exit 1
+      fi
+      patch -p1 -d "$(dirname "$(dirname "$omuiShell")")" < "${omuiTitleButtonsPatch}"
+    '';
+
     postInstall = ''
       mkdir -p $out/share/applications $out/share/icons/hicolor/scalable/apps
-      for app in notes photos findmy reminders; do
+      for app in notes photos findmy reminders calendar contacts mail; do
         for f in ${src}/$app/data/*.desktop; do
           install -Dm644 "$f" "$out/share/applications/$(basename "$f")"
         done
@@ -46,10 +70,21 @@ let
           install -Dm644 "$f" "$out/share/icons/hicolor/scalable/apps/$(basename "$f")"
         done
       done
+      # The session daemon's hidden desktop entry and its D-Bus activation
+      # file (upstream ships both in the icloud package), with the Exec
+      # paths pointed at this output.
+      install -Dm644 ${src}/sessiond/data/icloud-session.desktop \
+        "$out/share/applications/icloud-session.desktop"
+      sed -i 's|^Exec=.*|Exec=$out/bin/icloud auth sign-in|' \
+        "$out/share/applications/icloud-session.desktop"
+      install -Dm644 ${src}/sessiond/data/io.github.ferdousbhai.ICloudSession.service \
+        "$out/share/dbus-1/services/io.github.ferdousbhai.ICloudSession.service"
+      sed -i 's|^Exec=.*|Exec=$out/bin/icloud-sessiond|' \
+        "$out/share/dbus-1/services/io.github.ferdousbhai.ICloudSession.service"
     '';
 
     meta = {
-      description = "iCloud apps (Notes, Photos, Find My, Reminders)";
+      description = "iCloud apps (Notes, Photos, Find My, Reminders, Mail, Calendar, Contacts)";
       homepage = "https://github.com/ferdousbhai/icloud-for-omarchy";
       license = lib.licenses.mit;
       platforms = lib.platforms.linux;
@@ -72,11 +107,14 @@ let
 
 in
 {
-  icloud = app "cli" [ "icloud" "icloud-sessiond" ] null;
+  icloud = app "cli" [ "icloud" "icloud-sessiond" "icloud-session-signin" ] null;
   icloud-photos = app "photos" [ "icloud-photos-app" ] "icloud-photos-app";
   icloud-findmy = app "findmy" [ "icloud-findmy-app" ] "icloud-findmy-app";
   icloud-notes = app "notes" [ "icloud-notes-app" "icloud-notes-sync" ] "icloud-notes-app";
   icloud-reminders = app "reminders" [ "icloud-reminders-app" ] "icloud-reminders-app";
+  icloud-calendar = app "calendar" [ "icloud-calendar-app" ] "icloud-calendar-app";
+  icloud-contacts = app "contacts" [ "icloud-contacts-app" ] "icloud-contacts-app";
+  icloud-mail = app "mail" [ "icloud-mail-app" ] "icloud-mail-app";
   icloud-drive = app "drive" [ "icloud-sessiond" ] null;
   icloud-suite = workspace;
 }

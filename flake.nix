@@ -50,7 +50,7 @@
         in {
         hylki = pkgs.callPackage ./pkgs/hylki { };
         inherit vesper;
-        inherit (icloudApps) icloud icloud-photos icloud-findmy icloud-notes icloud-reminders icloud-drive icloud-suite;
+        inherit (icloudApps) icloud icloud-photos icloud-findmy icloud-notes icloud-reminders icloud-calendar icloud-contacts icloud-mail icloud-drive icloud-suite;
         earport = pkgs.callPackage ./pkgs/earport { };
         llama-cpp = pkgs.callPackage ./pkgs/llama-cpp {
           src = llama-cpp;

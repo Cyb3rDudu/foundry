@@ -36,6 +36,13 @@ cudaPkgs.llama-cpp.overrideAttrs (old: {
 
   inherit src;
 
+  # Upstream moved the web UI out of the tree (llama.app); the nixpkgs
+  # npm build expects tools/ui, which no longer exists on master. Skip
+  # the npm machinery — this package only needs the server binaries for
+  # the OpenAI-compatible API behind llama-swap.
+  npmDeps = pkgs.emptyDirectory;
+  preConfigure = "";
+
   cmakeFlags = (old.cmakeFlags or [ ]) ++ [
     "-DGGML_CUDA_FA_ALL_QUANTS=ON"
   ];

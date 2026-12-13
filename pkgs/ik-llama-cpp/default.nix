@@ -32,7 +32,7 @@ let
   };
 in
 ikScope.llama-cpp.overrideAttrs (old: {
-  pname = "ik-llama";
+  pname = "ik-llama-cpp";
   version = "unstable-${src.shortRev or "main"}";
 
   meta = (old.meta or { }) // {

@@ -1,10 +1,11 @@
 # llama.cpp tracking upstream master.
 #
-# nixpkgs stable lags behind new architectures (qwen4 landed upstream
-# 2026-12 and no stable release carries it yet), so this recipe builds
-# master, pinned through the flake lock — `nix flake update llama-cpp`
-# moves the pin. CUDA only, compiled for sm_86 (Ampere: RTX 3090) and
-# sm_89 (Ada: RTX 4060 Ti).
+# Exposed as pkgs.llama-cpp through the overlay, intentionally shadowing
+# the stale nixpkgs stable build (v1.0.0 predates the qwen4
+# architecture, which only exists on master and in nightly releases).
+# The master branch is pinned through the flake lock — 'nix flake
+# update llama-cpp' moves the pin. CUDA only, compiled for sm_86
+# (Ampere: RTX 3090) and sm_89 (Ada: RTX 4060 Ti).
 #
 # GGML_CUDA_FA_ALL_QUANTS keeps flash attention available for quantized
 # KV caches (-ctk/-ctv q8_0 and friends), mirroring the unified
@@ -30,7 +31,7 @@ let
   };
 in
 cudaPkgs.llama-cpp.overrideAttrs (old: {
-  pname = "llama-cpp-master";
+  pname = "llama-cpp";
   version = "unstable-${src.shortRev or "master"}";
 
   inherit src;

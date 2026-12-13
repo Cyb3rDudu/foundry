@@ -52,10 +52,10 @@
         inherit vesper;
         inherit (icloudApps) icloud icloud-photos icloud-findmy icloud-notes icloud-reminders icloud-drive icloud-suite;
         earport = pkgs.callPackage ./pkgs/earport { };
-        llama-cpp-master = pkgs.callPackage ./pkgs/llama-cpp-master {
+        llama-cpp = pkgs.callPackage ./pkgs/llama-cpp {
           src = llama-cpp;
         };
-        ik-llama = pkgs.callPackage ./pkgs/ik-llama {
+        ik-llama-cpp = pkgs.callPackage ./pkgs/ik-llama-cpp {
           src = ikllama;
         };
         memex = pkgs.callPackage ./pkgs/memex { };

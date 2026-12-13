@@ -1,8 +1,8 @@
 { lib
 , buildNpmPackage
 , fetchFromGitHub
+, fetchurl
 , nodejs_22
-, electron
 , node-gyp
 , python3
 , unzip
@@ -24,10 +24,21 @@
 # electron (the raw upstream 32.3.3 binary traps on current kernel/glibc);
 # native modules rebuild against the matching electron headers.
 let
-  # nixpkgs' electron carries its own NODE_MODULE_VERSION (150); upstream
-  # header tarballs (137) produce modules the runtime rejects. passthru
-  # .headers is always ABI-identical to the electron we ship as runtime.
-  node-headers = electron.passthru.headers;
+  electronVersion = "45.4.1";
+
+  # Official upstream electron, one release for runtime AND headers: nixpkgs'
+  # electron deviates (custom NODE_MODULE_VERSION 150 and a V8 symbol set
+  # that modules built against its own headers cannot link to at load). The
+  # official 45 line is Signal's chromium generation — current on this kernel.
+  electron-dist = fetchurl {
+    url = "https://github.com/electron/electron/releases/download/v${electronVersion}/electron-v${electronVersion}-linux-x64.zip";
+    hash = "sha256-4dB3x6CH1+NENQ6gxc0rfcWvPZv3l5R0844PwaVguHU=";
+  };
+
+  node-headers = fetchurl {
+    url = "https://electronjs.org/headers/v${electronVersion}/node-v${electronVersion}-headers.tar.gz";
+    hash = "sha256-nre6q12L7lTKXIr3oSKVqwGcQS5JRXoH7Sf6tskkR/U=";
+  };
 in
 buildNpmPackage rec {
   pname = "dontbemichael";
@@ -57,6 +68,7 @@ buildNpmPackage rec {
   '';
 
   nativeBuildInputs = [
+    unzip
     makeWrapper
     autoPatchelfHook
     wrapGAppsHook3
@@ -78,8 +90,8 @@ buildNpmPackage rec {
     export npm_config_build_from_source=true
     for m in better-sqlite3 node-pty; do
       echo ">>> node-gyp rebuild: $m"
-      ( cd node_modules/$m && ../../.bin/node-gyp rebuild --nodedir ${node-headers} --release ) || \
-      ( cd node_modules/$m && node-gyp rebuild --nodedir ${node-headers} --release )
+      ( cd node_modules/$m && ../../.bin/node-gyp rebuild --tarball ${node-headers} --release ) || \
+      ( cd node_modules/$m && node-gyp rebuild --tarball ${node-headers} --release )
     done
   '';
 
@@ -98,10 +110,17 @@ buildNpmPackage rec {
     runHook preInstall
 
     mkdir -p $out/lib/dontbemichael
-    cp -r out package.json node_modules $out/lib/dontbemichael/
+    cp -r out resources package.json node_modules $out/lib/dontbemichael/
+    # MIT: the notice ships with every copy (electron-builder.yml puts it in
+    # Resources; the dev-path resolution reads it from the app dir).
+    cp LICENSE $out/lib/dontbemichael/LICENSE
+
+    mkdir -p $out/lib/dontbemichael-electron
+    unzip -q ${electron-dist} -d $out/lib/dontbemichael-electron
+    chmod +x $out/lib/dontbemichael-electron/electron
 
     mkdir -p $out/bin
-    makeWrapper ${electron}/bin/electron $out/bin/dontbemichael \
+    makeWrapper $out/lib/dontbemichael-electron/electron $out/bin/dontbemichael \
       --add-flags "--no-sandbox" \
       --add-flags "$out/lib/dontbemichael"
 

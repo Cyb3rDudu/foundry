@@ -37,13 +37,13 @@ class CacheIndexTest(unittest.TestCase):
         self.assertTrue(cache.prune(index, 30))
         self.assertEqual(set(index["entries"]), {"app", "old1", "old2", "transitive", "recent"})
 
-    def test_merge_requires_all_batches_and_preserves_old_entries(self):
+    def test_merge_requires_all_package_artifacts_and_preserves_old_entries(self):
         with TemporaryDirectory() as tmp:
             artifacts = Path(tmp)
-            batch = artifacts / "cache-test"
-            batch.mkdir()
-            (batch / "roots").write_text("/nix/store/new-app\n")
-            (batch / "receipts.jsonl").write_text(json.dumps({"hash": "new", **entry()}) + "\n")
+            artifact = artifacts / "cache-test"
+            artifact.mkdir()
+            (artifact / "roots").write_text("/nix/store/new-app\n")
+            (artifact / "receipts.jsonl").write_text(json.dumps({"hash": "new", **entry()}) + "\n")
             index = {"entries": {"old": entry()}}
             with self.assertRaisesRegex(ValueError, "Incomplete"):
                 cache.merge(index, artifacts, ["cache-test", "cache-missing"], "key", "revision")

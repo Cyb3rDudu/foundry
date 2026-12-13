@@ -1,0 +1,13 @@
+{
+  "aliases": {
+    "default": "z13ctl-plus",
+    "dist": "reims-vgpu-dist",
+    "qemu": "reims-vgpu-qemu"
+  },
+  "privateRepositories": {
+    "darling": ["icloud-accountd"],
+    "icloud-accountd": ["icloud-accountd"],
+    "icloud-accountd-ui": ["icloud-accountd"],
+    "pve-qemu-reims": ["pve-qemu-reims"]
+  }
+}

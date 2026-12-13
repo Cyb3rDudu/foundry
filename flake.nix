@@ -29,7 +29,7 @@
     flake = false;
   };
 
-  outputs = { self, nixpkgs, icloud-accountd, proxmox-nixos, pve-reims-patch-src, llama-cpp, ikllama }:
+  outputs = { nixpkgs, icloud-accountd, proxmox-nixos, pve-reims-patch-src, llama-cpp, ikllama, ... }:
     let
       # Consumers override this via inputs.foundry.inputs.nixpkgs.follows,
       # so their pin wins and recipes evaluate against THEIR nixpkgs.
@@ -98,17 +98,18 @@
         let
           sys = pkgsFor "x86_64-linux";
           reims = sys.callPackage ./pkgs/reims-vgpu { };
-        in
-        linuxPkgs sys // {
-          nixcache-proxy = sys.callPackage ./pkgs/nixcache-proxy { };
-          inherit (reims) dist qemu;
-          reims-vgpu-dist = reims.dist;
-          reims-vgpu-qemu = reims.qemu;
-          pve-qemu-reims = pveReims sys reims;
-          reims-ctl = sys.callPackage ./pkgs/reims-ctl {
-            reimsQemuBin = "${reims.qemu}/bin/qemu-system-x86_64";
+          aliases = (builtins.fromJSON (builtins.readFile ./ci/packages.json)).aliases;
+          packages = linuxPkgs sys // {
+            nixcache-proxy = sys.callPackage ./pkgs/nixcache-proxy { };
+            reims-vgpu-dist = reims.dist;
+            reims-vgpu-qemu = reims.qemu;
+            pve-qemu-reims = pveReims sys reims;
+            reims-ctl = sys.callPackage ./pkgs/reims-ctl {
+              reimsQemuBin = "${reims.qemu}/bin/qemu-system-x86_64";
+            };
           };
-          default = self.packages.x86_64-linux.z13ctl-plus;
-        };
+        in
+        assert builtins.intersectAttrs aliases packages == { };
+        packages // builtins.mapAttrs (_: target: packages.${target}) aliases;
     };
 }

@@ -197,14 +197,10 @@ publish_cache_index() {
     fi
 }
 
-build_batch() {
-    local batch="$1" output="$2" signing_key="$3"
-    local -a refs paths
-    local store_path public_key
-    case "$batch" in
-        core-0|core-1|core-2|core-3|icloud|cuda|ik-cuda|pve|reims) ;;
-        *) err "Unknown batch: $batch"; return 1 ;;
-    esac
+build_package() {
+    local package="$1" output="$2" signing_key="$3"
+    local -a paths
+    local drv store_path public_key
     public_key=$(nix key convert-secret-to-public < "$signing_key")
     if [[ "$public_key" != "$(<public-key.txt)" ]]; then
         err "Signing key does not match public-key.txt"
@@ -215,38 +211,14 @@ build_batch() {
     start_self_substituter
     trap 'if [[ -n "${SELF_PROXY_PID:-}" ]]; then kill "$SELF_PROXY_PID" 2>/dev/null || true; fi' EXIT
 
-    # Evaluate just this batch while the app token is fresh. Building the
-    # resulting derivations directly avoids a second flake lookup after expiry.
-    nix eval --no-write-lock-file --json .#packages.x86_64-linux --apply "
-        packages:
-        let
-          group = name:
-            if name == \"llama-cpp\" then \"cuda\"
-            else if name == \"ik-llama-cpp\" then \"ik-cuda\"
-            else if name == \"pve-qemu-reims\" then \"pve\"
-            else if builtins.match \"reims-.*\" name != null then \"reims\"
-            else if builtins.elem name [ \"icloud-accountd\" \"icloud-accountd-ui\" \"darling\" ] then \"icloud\"
-            else
-              let bucket = builtins.substring 0 1 (builtins.hashString \"sha256\" name);
-              in if builtins.match \"[0-3]\" bucket != null then \"core-0\"
-                 else if builtins.match \"[4-7]\" bucket != null then \"core-1\"
-                 else if builtins.match \"[89ab]\" bucket != null then \"core-2\"
-                 else \"core-3\";
-          names = builtins.filter
-            (name: !(builtins.elem name [ \"default\" \"dist\" \"qemu\" ]) && group name == \"$batch\")
-            (builtins.attrNames packages);
-        in map (name: packages.\${name}.drvPath) names" > "$NIXCACHE_WORK_DIR/drvs.json"
-    jq -r '.[] | . + "^*"' "$NIXCACHE_WORK_DIR/drvs.json" > "$NIXCACHE_WORK_DIR/refs"
-    mapfile -t refs < "$NIXCACHE_WORK_DIR/refs"
+    # Resolve the derivation while the app token is fresh. This lets Nix
+    # build every output without a second flake evaluation after expiry.
+    drv=$(nix eval --no-write-lock-file --raw ".#packages.x86_64-linux.\"$package\".drvPath")
     : > "$output/receipts.jsonl"
-    : > "$output/roots"
-    if (( ${#refs[@]} == 0 )); then
-        return 0
-    fi
 
     df -h /nix
-    nix build --out-link "$NIXCACHE_WORK_DIR/result" --fallback --json "${refs[@]}" > "$NIXCACHE_WORK_DIR/build.json"
-    jq -r '.[].outputs[]' "$NIXCACHE_WORK_DIR/build.json" | sort -u > "$output/roots"
+    nix build --out-link "$NIXCACHE_WORK_DIR/result" --fallback --json "$drv^*" > "$NIXCACHE_WORK_DIR/build.json"
+    jq -er '.[].outputs[]' "$NIXCACHE_WORK_DIR/build.json" | sort -u > "$output/roots"
     mapfile -t paths < "$output/roots"
 
     # The result links keep the runtime closures live during export.

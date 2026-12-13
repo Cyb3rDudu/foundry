@@ -19,12 +19,30 @@ env:
   NIXCACHE_REPO: catdev
 
 jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.packages.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: DeterminateSystems/nix-installer-action@main
+      - name: Plan one job per package
+        id: packages
+        run: |
+          set -o pipefail
+          matrix=$(nix eval --no-write-lock-file --json .#packages.x86_64-linux \
+            --apply builtins.attrNames | python3 ci/plan.py)
+          printf 'matrix=%s\n' "$matrix" >> "$GITHUB_OUTPUT"
+
   build:
+    name: Build ${{ matrix.package }}
+    needs: plan
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
-      matrix:
-        batch: [core-0, core-1, core-2, core-3, icloud, cuda, ik-cuda, pve, reims]
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,13 +55,13 @@ jobs:
           df -h /
 
       - uses: actions/create-github-app-token@v2
-        if: matrix.batch == 'icloud' || matrix.batch == 'pve'
+        if: matrix.privateRepositories != ''
         id: app-token
         with:
           app-id: ${{ secrets.ICLOUD_APP_ID }}
           private-key: ${{ secrets.ICLOUD_APP_KEY }}
           owner: Cyb3rDudu
-          repositories: ${{ matrix.batch == 'icloud' && 'icloud-accountd' || 'pve-qemu-reims' }}
+          repositories: ${{ matrix.privateRepositories }}
 
       - uses: DeterminateSystems/nix-installer-action@main
         with:
@@ -55,7 +73,7 @@ jobs:
 
       - name: Build and stage signed NARs
         env:
-          BATCH: ${{ matrix.batch }}
+          PACKAGE: ${{ matrix.package }}
           SIGNING_KEY: ${{ secrets.NIX_SIGNING_KEY }}
           NIXCACHE_REGISTRY_CREDENTIAL: ${{ secrets.NIXCACHE_REGISTRY_CREDENTIAL }}
         run: |
@@ -64,17 +82,17 @@ jobs:
           umask 077
           printf '%s\n' "$SIGNING_KEY" > "$RUNNER_TEMP/foundry-signing-key"
           unset SIGNING_KEY
-          build_batch "$BATCH" "$RUNNER_TEMP/cache-receipts" "$RUNNER_TEMP/foundry-signing-key"
+          build_package "$PACKAGE" "$RUNNER_TEMP/cache-receipts" "$RUNNER_TEMP/foundry-signing-key"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: cache-${{ matrix.batch }}
+          name: cache-${{ matrix.package }}
           path: ${{ runner.temp }}/cache-receipts
           if-no-files-found: error
           retention-days: 7
 
   publish:
-    needs: build
+    needs: [plan, build]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -88,12 +106,15 @@ jobs:
         run: python3 -B -m unittest discover -s tests
       - name: Publish the complete signed index
         env:
+          BUILD_MATRIX: ${{ needs.plan.outputs.matrix }}
           NIXCACHE_REGISTRY_CREDENTIAL: ${{ secrets.NIXCACHE_REGISTRY_CREDENTIAL }}
         run: |
           source lib/cache-builder.sh
+          expected=$(jq -er '.include[] | "cache-" + .package' <<< "$BUILD_MATRIX")
+          mapfile -t expected_artifacts <<< "$expected"
           read_cache_index "$RUNNER_TEMP/current-index.json"
           python3 lib/cache-index.py merge "$RUNNER_TEMP/current-index.json" "$RUNNER_TEMP/cache-artifacts" "$GITHUB_SHA" \
-            cache-core-0 cache-core-1 cache-core-2 cache-core-3 cache-icloud cache-cuda cache-ik-cuda cache-pve cache-reims \
+            "${expected_artifacts[@]}" \
             > "$RUNNER_TEMP/new-index.json"
           publish_cache_index "$RUNNER_TEMP/new-index.json"
           jq -r '"Published \(.entries | length) cached paths for \(.current_roots | length) outputs."' \

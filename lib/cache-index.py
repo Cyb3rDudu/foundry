@@ -52,16 +52,16 @@ def nar_hash(entry):
     raise ValueError("Cache entry has no NarHash")
 
 
-def merge(index, artifacts, expected_batches, public_key, revision):
-    batches = sorted(artifacts.glob("cache-*"))
-    if {batch.name for batch in batches} != set(expected_batches):
-        raise ValueError("Incomplete build batch receipts")
+def merge(index, artifacts, expected_artifacts, public_key, revision):
+    receipts = sorted(artifacts.glob("cache-*"))
+    if {receipt.name for receipt in receipts} != set(expected_artifacts):
+        raise ValueError("Incomplete package build receipts")
     roots = set()
     entries = index["entries"]
     now = timestamp()
-    for batch in batches:
-        roots.update(store_hash(path) for path in (batch / "roots").read_text().splitlines())
-        for line in (batch / "receipts.jsonl").read_text().splitlines():
+    for artifact in receipts:
+        roots.update(store_hash(path) for path in (artifact / "roots").read_text().splitlines())
+        for line in (artifact / "receipts.jsonl").read_text().splitlines():
             item = json.loads(line)
             key = item.pop("hash")
             existing = entries.get(key)
@@ -124,7 +124,7 @@ def main():
     publish.add_argument("index", type=Path)
     publish.add_argument("artifacts", type=Path)
     publish.add_argument("revision")
-    publish.add_argument("batches", nargs="+")
+    publish.add_argument("expected_artifacts", nargs="+")
 
     gc = commands.add_parser("prune")
     gc.add_argument("index", type=Path)
@@ -137,7 +137,7 @@ def main():
 
     index = json.loads(args.index.read_text())
     if args.command == "merge":
-        merge(index, args.artifacts, args.batches, Path("public-key.txt").read_text(), args.revision)
+        merge(index, args.artifacts, args.expected_artifacts, Path("public-key.txt").read_text(), args.revision)
     elif args.days < 1:
         parser.error("retention must be at least one day")
     elif not prune(index, args.days):

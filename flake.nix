@@ -21,8 +21,15 @@
     url = "github:ggml-org/llama.cpp";
     flake = false;
   };
+  # ik_llama.cpp main — Kawrakow's fork (SOTA quants, MoE focus,
+  # -mtprot); qwen4 support landed 2026-12. Pinned via the lock,
+  # `nix flake update ikllama` moves the pin.
+  inputs.ikllama = {
+    url = "github:ikawrakow/ik_llama.cpp";
+    flake = false;
+  };
 
-  outputs = { self, nixpkgs, icloud-accountd, proxmox-nixos, pve-reims-patch-src, llama-cpp }:
+  outputs = { self, nixpkgs, icloud-accountd, proxmox-nixos, pve-reims-patch-src, llama-cpp, ikllama }:
     let
       # Consumers override this via inputs.foundry.inputs.nixpkgs.follows,
       # so their pin wins and recipes evaluate against THEIR nixpkgs.
@@ -47,6 +54,9 @@
         earport = pkgs.callPackage ./pkgs/earport { };
         llama-cpp-master = pkgs.callPackage ./pkgs/llama-cpp-master {
           src = llama-cpp;
+        };
+        ik-llama = pkgs.callPackage ./pkgs/ik-llama {
+          src = ikllama;
         };
         memex = pkgs.callPackage ./pkgs/memex { };
         mnemosyne = pkgs.callPackage ./pkgs/mnemosyne { };

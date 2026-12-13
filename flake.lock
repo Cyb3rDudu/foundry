@@ -32,6 +32,22 @@
         "type": "github"
       }
     },
+    "ikllama": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797143687,
+        "narHash": "sha256-+j/HnTsXcfm9GL/STu9IYXpdR8/Y/2IR6AoHFaeVt6Q=",
+        "owner": "ikawrakow",
+        "repo": "ik_llama.cpp",
+        "rev": "bc40f75d218eaf8f4256ed5f8d9b87120e8ecb1b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ikawrakow",
+        "repo": "ik_llama.cpp",
+        "type": "github"
+      }
+    },
     "llama-cpp": {
       "flake": false,
       "locked": {
@@ -138,6 +154,7 @@
     "root": {
       "inputs": {
         "icloud-accountd": "icloud-accountd",
+        "ikllama": "ikllama",
         "llama-cpp": "llama-cpp",
         "nixpkgs": "nixpkgs",
         "proxmox-nixos": "proxmox-nixos",

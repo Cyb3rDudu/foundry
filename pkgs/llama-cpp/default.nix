@@ -47,6 +47,13 @@ cudaPkgs.llama-cpp.overrideAttrs (old: {
     (p: !(pkgs.lib.hasInfix "npm-config-hook" "${p}"))
     (old.nativeBuildInputs or [ ]);
 
+  # master's CUDA backend includes NVML for GPU monitoring; the nvml.h
+  # header comes from cuda_nvml_dev (runtime libnvidia-ml is provided by
+  # the host driver via autoAddDriverRunpath).
+  buildInputs = (old.buildInputs or [ ]) ++ [
+    cudaPkgs.cudaPackages.cuda_nvml_dev
+  ];
+
   cmakeFlags = (old.cmakeFlags or [ ]) ++ [
     "-DGGML_CUDA_FA_ALL_QUANTS=ON"
   ];

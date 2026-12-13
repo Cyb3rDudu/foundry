@@ -74,12 +74,6 @@ buildNpmPackage rec {
     # lists only claude); the presets are complete, the flag is the gate.
     substituteInPlace src/shared/agentProvider.ts \
       --replace-fail "BUILD_ENGINES: readonly AgentProvider[] = ['claude'];" "BUILD_ENGINES: readonly AgentProvider[] = ['claude', 'codex', 'gemini'];"
-    # Router setups (ANTHROPIC_BASE_URL/AUTH_TOKEN via shell functions) are
-    # invisible to the direct spawn the auth check uses, while the agent PTYs
-    # run the same interactive shell and work. Route the check through bash -ic
-    # so `claude auth status` sees the router login the agents actually use.
-    substituteInPlace src/main/engineSetup.ts \
-      --replace-fail "return { file: path, args: ['auth', 'status', '--json'], verbatim: false };" "return { file: 'bash', args: ['-ic', '\"' + path + '\" auth status --json'], verbatim: false };"
     # Follow the app theme: recolor the WCO overlay when the theme flips
     # (config:update carries terminalTheme) and when a window is created.
     substituteInPlace src/main/index.ts \

@@ -56,23 +56,27 @@ let
     };
   };
 
-  app = name: bins: runCommand "icloud-${name}-${version}" { } ''
-    mkdir -p $out/bin
-    for bin in ${builtins.toString bins}; do
+  app = name: bins: desktopBin: runCommand "icloud-${name}-${version}" { } (''
+    mkdir -p "$out/bin"
+    for bin in ${lib.escapeShellArgs bins}; do
+      test -x "${workspace}/bin/$bin"
       ln -s "${workspace}/bin/$bin" "$out/bin/$bin"
     done
-    if [ -d "${workspace}/share" ]; then
-      cp -r "${workspace}/share" "$out/share"
-    fi
-  '';
+  '' + lib.optionalString (desktopBin != null) ''
+    entry="icloud-${name}.desktop"
+    install -Dm644 "${workspace}/share/applications/$entry" "$out/share/applications/$entry"
+    sed -i 's|^Exec=.*|Exec=${workspace}/bin/${desktopBin}|' "$out/share/applications/$entry"
+    icon="hicolor/scalable/apps/icloud-${name}.svg"
+    install -Dm644 "${workspace}/share/icons/$icon" "$out/share/icons/$icon"
+  '');
 
 in
 {
-  icloud = app "cli" [ "icloud" "icloud-sessiond" ];
-  icloud-photos = app "photos" [ "icloud-photos-app" ];
-  icloud-findmy = app "findmy" [ "icloud-findmy-app" ];
-  icloud-notes = app "notes" [ "icloud-notes-app" "icloud-notes-sync" ];
-  icloud-reminders = app "reminders" [ "icloud-reminders-app" ];
-  icloud-drive = app "drive" [ "icloud-sessiond" ];
+  icloud = app "cli" [ "icloud" "icloud-sessiond" ] null;
+  icloud-photos = app "photos" [ "icloud-photos-app" ] "icloud-photos-app";
+  icloud-findmy = app "findmy" [ "icloud-findmy-app" ] "icloud-findmy-app";
+  icloud-notes = app "notes" [ "icloud-notes-app" "icloud-notes-sync" ] "icloud-notes-app";
+  icloud-reminders = app "reminders" [ "icloud-reminders-app" ] "icloud-reminders-app";
+  icloud-drive = app "drive" [ "icloud-sessiond" ] null;
   icloud-suite = workspace;
 }

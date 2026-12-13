@@ -8,22 +8,17 @@
 # seconds. That also defuses the chicken-and-egg problem: the proxy NAR
 # itself lives in the cache it serves, but when the proxy is down nix
 # rebuilds this package locally in no time and the cache comes back up.
-#
-# src is the foundry checkout itself (self.outPath), passed explicitly by
-# the flake overlay / packages output — the script lives at proxy/main.py
-# and is versioned with the recipes it serves.
 { lib
 , stdenv
 , python3
 , makeWrapper
-, src
 }:
 
 stdenv.mkDerivation {
   pname = "nixcache-proxy";
   version = "1.0.0";
 
-  inherit src;
+  src = ../../proxy;
 
   dontConfigure = true;
   dontBuild = true;
@@ -32,7 +27,7 @@ stdenv.mkDerivation {
 
   installPhase = ''
     runHook preInstall
-    install -Dm644 proxy/main.py $out/libexec/nixcache-proxy/main.py
+    install -Dm644 main.py $out/libexec/nixcache-proxy/main.py
     makeWrapper ${python3.interpreter} $out/bin/nixcache-proxy \
       --add-flags "$out/libexec/nixcache-proxy/main.py"
     runHook postInstall

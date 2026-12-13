@@ -3,7 +3,7 @@
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   # icloud-accountd source — private repo, pinned by tag; the lock
   # carries rev+hash. Auth via nix access-tokens (locally the gh CLI
-  # token, on CI a PAT secret — see the workflow).
+  # token, on CI a short-lived GitHub App installation token).
   inputs.icloud-accountd = {
     url = "github:Cyb3rDudu/icloud-accountd/v0.1.4";
     flake = false;
@@ -91,11 +91,7 @@
             reimsQemuBin = "${final.reims-vgpu.qemu}/bin/qemu-system-x86_64";
           };
           pve-qemu-reims = pveReims final final.reims-vgpu;
-          # Proxy over the flake's own source: the script is versioned with
-          # the recipes it serves (no nvfetcher self-tracking pin lag).
-          nixcache-proxy = final.callPackage ./pkgs/nixcache-proxy {
-            src = self.outPath;
-          };
+          nixcache-proxy = final.callPackage ./pkgs/nixcache-proxy { };
         };
 
       packages.x86_64-linux =
@@ -104,9 +100,7 @@
           reims = sys.callPackage ./pkgs/reims-vgpu { };
         in
         linuxPkgs sys // {
-          nixcache-proxy = sys.callPackage ./pkgs/nixcache-proxy {
-            src = self.outPath;
-          };
+          nixcache-proxy = sys.callPackage ./pkgs/nixcache-proxy { };
           inherit (reims) dist qemu;
           reims-vgpu-dist = reims.dist;
           reims-vgpu-qemu = reims.qemu;

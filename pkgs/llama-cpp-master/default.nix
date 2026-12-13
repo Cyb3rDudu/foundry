@@ -1,0 +1,45 @@
+# llama.cpp tracking upstream master.
+#
+# nixpkgs stable lags behind new architectures (qwen4 landed upstream
+# 2026-12 and no stable release carries it yet), so this recipe builds
+# master, pinned through the flake lock — `nix flake update llama-cpp`
+# moves the pin. CUDA only, compiled for sm_86 (Ampere: RTX 3090) and
+# sm_89 (Ada: RTX 4060 Ti).
+#
+# GGML_CUDA_FA_ALL_QUANTS keeps flash attention available for quantized
+# KV caches (-ctk/-ctv q8_0 and friends), mirroring the unified
+# container build in the llama-swap checkout.
+{ pkgs
+, src
+}:
+
+let
+  # Self-contained CUDA import: consumers apply the overlay to their own
+  # nixpkgs (which is not CUDA-configured), so the recipe configures its
+  # own instance of the same revision via pkgs.path. This keeps store
+  # paths identical between CI builds and hosts, so the binary cache
+  # serves a hit.
+  cudaPkgs = import pkgs.path {
+    system = pkgs.stdenv.hostPlatform.system;
+    config = {
+      allowUnfree = true;
+      cudaSupport = true;
+      cudaCapabilities = [ "8.6" "8.9" ];
+      cudaEnableForwardCompat = true;
+    };
+  };
+in
+cudaPkgs.llama-cpp.overrideAttrs (old: {
+  pname = "llama-cpp-master";
+  version = "unstable-${src.shortRev or "master"}";
+
+  inherit src;
+
+  cmakeFlags = (old.cmakeFlags or [ ]) ++ [
+    "-DGGML_CUDA_FA_ALL_QUANTS=ON"
+  ];
+
+  meta = (old.meta or { }) // {
+    description = "Port of Facebook's LLaMA model in C/C++ (master branch, CUDA sm_86+sm_89)";
+  };
+})

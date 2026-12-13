@@ -32,6 +32,22 @@
         "type": "github"
       }
     },
+    "llama-cpp": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797150839,
+        "narHash": "sha256-2kwZGZn4Qc+bDY1ANGobcd8kaXpNRwHuSx/lmmnsohg=",
+        "owner": "ggml-org",
+        "repo": "llama.cpp",
+        "rev": "196ccf48fc73ff16df8fed486071afba1ff71031",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ggml-org",
+        "repo": "llama.cpp",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796759870,
@@ -122,6 +138,7 @@
     "root": {
       "inputs": {
         "icloud-accountd": "icloud-accountd",
+        "llama-cpp": "llama-cpp",
         "nixpkgs": "nixpkgs",
         "proxmox-nixos": "proxmox-nixos",
         "pve-reims-patch-src": "pve-reims-patch-src"

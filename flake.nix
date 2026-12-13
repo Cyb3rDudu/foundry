@@ -14,8 +14,15 @@
     url = "github:Cyb3rDudu/pve-qemu-reims/2f3bfc6c267eeee1cabea89d911c56c61428ed2d";
     flake = false;
   };
+  # llama.cpp master — new architectures (qwen4) reach master long
+  # before any stable release; the lock pins the moving branch and
+  # `nix flake update llama-cpp` moves the pin.
+  inputs.llama-cpp = {
+    url = "github:ggml-org/llama.cpp";
+    flake = false;
+  };
 
-  outputs = { self, nixpkgs, icloud-accountd, proxmox-nixos, pve-reims-patch-src }:
+  outputs = { self, nixpkgs, icloud-accountd, proxmox-nixos, pve-reims-patch-src, llama-cpp }:
     let
       # Consumers override this via inputs.foundry.inputs.nixpkgs.follows,
       # so their pin wins and recipes evaluate against THEIR nixpkgs.
@@ -38,6 +45,9 @@
         inherit vesper;
         inherit (icloudApps) icloud icloud-photos icloud-findmy icloud-notes icloud-reminders icloud-drive icloud-suite;
         earport = pkgs.callPackage ./pkgs/earport { };
+        llama-cpp-master = pkgs.callPackage ./pkgs/llama-cpp-master {
+          src = llama-cpp;
+        };
         memex = pkgs.callPackage ./pkgs/memex { };
         mnemosyne = pkgs.callPackage ./pkgs/mnemosyne { };
         scribe = pkgs.callPackage ./pkgs/scribe { };

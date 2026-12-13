@@ -64,7 +64,12 @@ buildNpmPackage rec {
   # hiddenInset styling whose Linux fallback is the plain GTK titlebar).
   postPatch = ''
     substituteInPlace src/main/index.ts \
-      --replace-fail "titleBarStyle: 'hiddenInset'," "titleBarStyle: 'hidden', titleBarOverlay: { color: '#FFF8E7', symbolColor: '#5b5040', height: 40 },"
+      --replace-fail "titleBarStyle: 'hiddenInset'," "titleBarStyle: 'hidden', titleBarOverlay: { color: '#FFF8E7', symbolColor: '#5b5040', height: 56 },"
+    # The WCO overlay (min/max/close) sits top-right; the app's top bar
+    # was designed for macOS traffic lights (left). Reserve the overlay's
+    # width so theme/settings icons don't sit under the window buttons.
+    substituteInPlace src/renderer/src/shell/TopBar.tsx \
+      --replace-fail "paddingInlineStart: 88, paddingInlineEnd: 16," "paddingInlineStart: 16, paddingInlineEnd: 158,"
   '';
 
   nativeBuildInputs = [

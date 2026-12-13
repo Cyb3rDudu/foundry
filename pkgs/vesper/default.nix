@@ -16,6 +16,7 @@
 , libXext
 , libxkbcommon
 , dbus
+, libsecret
 }:
 
 buildDotnetModule rec {
@@ -52,6 +53,7 @@ buildDotnetModule rec {
     libXext
     libxkbcommon
     dbus
+    libsecret
   ];
 
   postInstall = ''

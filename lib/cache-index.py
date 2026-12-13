@@ -1,0 +1,149 @@
+"""Validate receipts and maintain Foundry's version-1 OCI cache index."""
+
+import argparse
+from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
+import sys
+
+
+def store_hash(path):
+    return Path(path).name.split("-", 1)[0]
+
+
+def timestamp():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def receipt(store_path, key, size, file_hash, digest):
+    data = json.load(sys.stdin)
+    info = data[0] if isinstance(data, list) else data[store_path]
+    signatures = info.get("signatures", info.get("sigs", []))
+    if not any(signature.startswith(f"{key}:") for signature in signatures):
+        raise ValueError(f"{store_path} has no Foundry signature")
+    path_hash = store_hash(store_path)
+    references = " ".join(Path(ref).name for ref in info["references"])
+    lines = [
+        f"StorePath: {store_path}",
+        f"URL: nar/{path_hash}.nar.xz",
+        "Compression: xz",
+        f"FileHash: sha256:{file_hash}",
+        f"FileSize: {size}",
+        f"NarHash: {info['narHash']}",
+        f"NarSize: {info['narSize']}",
+        f"References: {references}",
+    ]
+    if info.get("deriver"):
+        lines.append(f"Deriver: {Path(info['deriver']).name}")
+    lines.extend(f"Sig: {signature}" for signature in signatures)
+    return {
+        "hash": path_hash,
+        "name": Path(store_path).name.partition("-")[2],
+        "narinfo": "\n".join(lines) + "\n",
+        "nar_digest": digest,
+        "nar_size": size,
+    }
+
+
+def nar_hash(entry):
+    for line in entry["narinfo"].splitlines():
+        if line.startswith("NarHash: "):
+            return line.removeprefix("NarHash: ")
+    raise ValueError("Cache entry has no NarHash")
+
+
+def merge(index, artifacts, expected_batches, public_key, revision):
+    batches = sorted(artifacts.glob("cache-*"))
+    if {batch.name for batch in batches} != set(expected_batches):
+        raise ValueError("Incomplete build batch receipts")
+    roots = set()
+    entries = index["entries"]
+    now = timestamp()
+    for batch in batches:
+        roots.update(store_hash(path) for path in (batch / "roots").read_text().splitlines())
+        for line in (batch / "receipts.jsonl").read_text().splitlines():
+            item = json.loads(line)
+            key = item.pop("hash")
+            existing = entries.get(key)
+            if existing and nar_hash(existing) != nar_hash(item):
+                raise ValueError(f"Different NARs for store hash {key}")
+            entries[key] = {**item, "added": now}
+    if not roots:
+        raise ValueError("No build output roots")
+    index.update({
+        "generated": now,
+        "public_key": public_key.strip(),
+        "revision": revision,
+        "current_roots": sorted(roots),
+        "gc_roots": sorted(set(index.get("gc_roots", [])) | roots),
+    })
+
+
+def prune(index, retention_days):
+    if "current_roots" not in index:
+        raise ValueError("Publish a complete build before pruning the legacy index")
+    cutoff = datetime.now(timezone.utc) - timedelta(days=retention_days)
+    entries = index["entries"]
+    # Keep the closure of both the current release and every retained entry.
+    remaining = list(index["current_roots"])
+    remaining.extend(
+        key for key, entry in entries.items()
+        if not entry.get("added") or datetime.fromisoformat(entry["added"]) >= cutoff
+    )
+    live = set()
+    while remaining:
+        key = remaining.pop()
+        if key in live or key not in entries:
+            continue
+        live.add(key)
+        for line in entries[key]["narinfo"].splitlines():
+            if line.startswith("References:"):
+                remaining.extend(store_hash(ref) for ref in line.partition(":")[2].split())
+    removed = set(entries) - live
+    for key in sorted(removed):
+        print(f"Prune: {key} {entries[key].get('name', '')}", file=sys.stderr)
+        del entries[key]
+    if removed:
+        index["generated"] = timestamp()
+        index["gc_roots"] = sorted(set(index.get("gc_roots", [])) - removed)
+    print(f"{len(live)} retained, {len(removed)} eligible for pruning", file=sys.stderr)
+    return bool(removed)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    commands = parser.add_subparsers(dest="command", required=True)
+    sign = commands.add_parser("receipt")
+    for field in ("store_path", "key"):
+        sign.add_argument(field)
+    sign.add_argument("size", type=int)
+    sign.add_argument("file_hash")
+    sign.add_argument("digest")
+
+    publish = commands.add_parser("merge")
+    publish.add_argument("index", type=Path)
+    publish.add_argument("artifacts", type=Path)
+    publish.add_argument("revision")
+    publish.add_argument("batches", nargs="+")
+
+    gc = commands.add_parser("prune")
+    gc.add_argument("index", type=Path)
+    gc.add_argument("days", type=int)
+
+    args = parser.parse_args()
+    if args.command == "receipt":
+        print(json.dumps(receipt(args.store_path, args.key, args.size, args.file_hash, args.digest)))
+        return
+
+    index = json.loads(args.index.read_text())
+    if args.command == "merge":
+        merge(index, args.artifacts, args.batches, Path("public-key.txt").read_text(), args.revision)
+    elif args.days < 1:
+        parser.error("retention must be at least one day")
+    elif not prune(index, args.days):
+        return
+    print(json.dumps(index, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

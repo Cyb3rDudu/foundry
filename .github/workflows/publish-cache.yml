@@ -1,10 +1,5 @@
 name: Publish Binary Cache
 
-# Builds all flake outputs and uploads the self-built NARs to the private
-# OCI registry (sgp.vultrcr.com/catdev/nix-cache) — nixcache-oci layout,
-# basic-auth variant in lib/cache-builder.sh. Only locally-built NARs are
-# uploaded; everything cache.nixos.org already serves is filtered out.
-
 on:
   workflow_dispatch:
   push:
@@ -13,75 +8,93 @@ on:
 permissions:
   contents: read
 
+# Registry blobs are content-addressed and can be staged in parallel.
+# Only one workflow at a time may read and replace the shared index.
+concurrency:
+  group: foundry-cache-index
+  queue: max
+
+env:
+  NIXCACHE_REGISTRY: sgp.vultrcr.com
+  NIXCACHE_REPO: catdev
+
 jobs:
-  publish:
-    runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [core-0, core-1, core-2, core-3, icloud, cuda, ik-cuda, pve, reims]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
-      - name: Private source access
-        # The icloud-accountd flake input is a private repo. The GitHub
-        # App "ci-repo-access" (Contents:Read-only, all @Cyb3rDudu repos)
-        # mints a fresh 1-hour installation token per run — no static
-        # credential lives in the repo.
-        uses: actions/create-github-app-token@v2
+      - name: Reclaim space from unused runner SDKs
+        run: |
+          df -h /
+          sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet
+          df -h /
+
+      - uses: actions/create-github-app-token@v2
+        if: matrix.batch == 'icloud' || matrix.batch == 'pve'
         id: app-token
         with:
           app-id: ${{ secrets.ICLOUD_APP_ID }}
           private-key: ${{ secrets.ICLOUD_APP_KEY }}
-          # the app itself is generic (all repos) — but each token mint
-          # requests exactly what THIS build fetches: least privilege
-          # per run
           owner: Cyb3rDudu
-          repositories: icloud-accountd,pve-qemu-reims
+          repositories: ${{ matrix.batch == 'icloud' && 'icloud-accountd' || 'pve-qemu-reims' }}
 
-      - name: Install Nix
-        # extra-conf writes the token into /etc/nix/nix.conf: flake-input
-        # tarball fetches run daemon-side on nix 3.x — a step NIX_CONFIG
-        # never reaches the daemon, the installer-written config does.
-        uses: DeterminateSystems/nix-installer-action@main
+      - uses: DeterminateSystems/nix-installer-action@main
         with:
           extra-conf: |
-            access-tokens = github.com=${{ steps.app-token.outputs.token }}
+            ${{ steps.app-token.outputs.token && format('access-tokens = github.com={0}', steps.app-token.outputs.token) || '' }}
+            extra-trusted-users = runner
             extra-substituters = https://cache.saumon.network/proxmox-nixos
             extra-trusted-public-keys = proxmox-nixos:D9RYSWpQQC/msZUWphOY2I5RLH5Dd6yQcaHIuug7dWM=
 
-      - name: Prefetch flake inputs
-        # The 1-hour app token dies mid-run on long rebuilds (nixpkgs
-        # bumps run 70+ min); late flake-input tarball fetches then hit
-        # api.github.com with an expired token and 401. Materialize every
-        # input now, while the token is fresh — the build queue afterwards
-        # never touches the GitHub API.
-        # drvPath forcing also fires every recipe-level eval-time fetch
-        # (builtins.fetchTree sources) inside the token window; later
-        # per-package builds hit the eval cache and never re-fetch.
-        run: |
-          nix flake archive --quiet
-          nix eval .#packages.x86_64-linux \
-            --apply 'ps: builtins.deepSeq (builtins.mapAttrs (_: p: p.drvPath or null) ps) null' >/dev/null
-
-      - name: Setup signing key
-        run: |
-          if [[ -n "${{ secrets.NIX_SIGNING_KEY }}" ]]; then
-            echo "${{ secrets.NIX_SIGNING_KEY }}" > "$RUNNER_TEMP/signing-key"
-            echo "NIXCACHE_SIGNING_KEY_FILE=$RUNNER_TEMP/signing-key" >> "$GITHUB_ENV"
-            echo ">>> Signing key configured"
-          else
-            echo ">>> No signing key configured — cache will be unsigned"
-          fi
-
-      - name: Build and publish cache
+      - name: Build and stage signed NARs
         env:
-          # permissive for future proprietary repacks (private registry only)
-          # NOTE: this step-level NIX_CONFIG OVERWRITES the GITHUB_ENV
-          # one — the private-source access token must be merged in here
-          NIX_CONFIG: |
-            allow-unfree = true
-            access-tokens = github.com=${{ steps.app-token.outputs.token }}
-          NIXCACHE_REGISTRY: sgp.vultrcr.com
-          NIXCACHE_REPO: catdev
+          BATCH: ${{ matrix.batch }}
+          SIGNING_KEY: ${{ secrets.NIX_SIGNING_KEY }}
           NIXCACHE_REGISTRY_CREDENTIAL: ${{ secrets.NIXCACHE_REGISTRY_CREDENTIAL }}
-          NIXCACHE_CONFIG_DIR: .
         run: |
           source lib/cache-builder.sh
-          full_pipeline
+          test -n "$SIGNING_KEY"
+          umask 077
+          printf '%s\n' "$SIGNING_KEY" > "$RUNNER_TEMP/foundry-signing-key"
+          unset SIGNING_KEY
+          build_batch "$BATCH" "$RUNNER_TEMP/cache-receipts" "$RUNNER_TEMP/foundry-signing-key"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cache-${{ matrix.batch }}
+          path: ${{ runner.temp }}/cache-receipts
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cache-*
+          path: ${{ runner.temp }}/cache-artifacts
+      - name: Check cache index logic
+        run: python3 -B -m unittest discover -s tests
+      - name: Publish the complete signed index
+        env:
+          NIXCACHE_REGISTRY_CREDENTIAL: ${{ secrets.NIXCACHE_REGISTRY_CREDENTIAL }}
+        run: |
+          source lib/cache-builder.sh
+          read_cache_index "$RUNNER_TEMP/current-index.json"
+          python3 lib/cache-index.py merge "$RUNNER_TEMP/current-index.json" "$RUNNER_TEMP/cache-artifacts" "$GITHUB_SHA" \
+            cache-core-0 cache-core-1 cache-core-2 cache-core-3 cache-icloud cache-cuda cache-ik-cuda cache-pve cache-reims \
+            > "$RUNNER_TEMP/new-index.json"
+          publish_cache_index "$RUNNER_TEMP/new-index.json"
+          jq -r '"Published \(.entries | length) cached paths for \(.current_roots | length) outputs."' \
+            "$RUNNER_TEMP/new-index.json" >> "$GITHUB_STEP_SUMMARY"

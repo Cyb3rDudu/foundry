@@ -60,7 +60,7 @@ cudaPkgs.cudaPackages.backendStdenv.mkDerivation (finalAttrs: {
     runHook preInstall
     mkdir -p $out/bin $out/lib
     cp libqengine.so libqflash.so $out/lib/
-    find . -maxdepth 2 -type f -name "flash_run" -executable -exec cp {} $out/bin/ \;
+    cp flash_run $out/bin/
     runHook postInstall
   '';
 

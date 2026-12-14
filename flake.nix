@@ -28,8 +28,14 @@
     url = "github:ikawrakow/ik_llama.cpp";
     flake = false;
   };
+  # QEngine main — bpx03's CUDA engine; pinned via the lock, moved with
+  # `nix flake update qengine`.
+  inputs.qengine = {
+    url = "github:bpx03/QEngine";
+    flake = false;
+  };
 
-  outputs = { nixpkgs, icloud-accountd, proxmox-nixos, pve-reims-patch-src, llama-cpp, ikllama, ... }:
+  outputs = { nixpkgs, icloud-accountd, proxmox-nixos, pve-reims-patch-src, llama-cpp, ikllama, qengine, ... }:
     let
       # Consumers override this via inputs.foundry.inputs.nixpkgs.follows,
       # so their pin wins and recipes evaluate against THEIR nixpkgs.
@@ -57,6 +63,9 @@
         };
         ik-llama-cpp = pkgs.callPackage ./pkgs/ik-llama-cpp {
           src = ikllama;
+        };
+        qengine = pkgs.callPackage ./pkgs/qengine {
+          src = qengine;
         };
         memex = pkgs.callPackage ./pkgs/memex { };
         mnemosyne = pkgs.callPackage ./pkgs/mnemosyne { };

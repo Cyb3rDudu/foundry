@@ -1,0 +1,63 @@
+# QEngine — bpx03's C++/CUDA inference engine (Flash-Next lineage), built for
+# the fleet's sm_86 (RTX 3090) and sm_89 (Ada) cards.
+#
+# Upstream builds against CUDA Toolkit 13.1+ and REJECTS GCC 16 as the nvcc
+# host compiler (CMakeLists prefers /usr/bin/g++-15 when present) — we pin
+# gcc14 explicitly. The engine artifacts are libqengine.so, libqflash.so and
+# the flash_run binary; the OpenAI server layer is Python+torch upstream and
+# is NOT part of this package (run it through the upstream uv environment,
+# see docs/models/*.md and the deployment plan).
+{ pkgs
+, src
+}:
+
+let
+  cudaPkgs = import pkgs.path {
+    system = pkgs.stdenv.hostPlatform.system;
+    config = {
+      allowUnfree = true;
+      cudaSupport = true;
+      cudaCapabilities = [ "8.6" "8.9" ];
+      cudaEnableForwardCompat = true;
+    };
+  };
+in
+cudaPkgs.cudaPackages.backendStdenv.mkDerivation (finalAttrs: {
+  pname = "qengine";
+  version = "unstable-${src.shortRev or "main"}";
+
+  inherit src;
+
+  # nvcc 13.x refuses GCC 16; use the GCC 14 wrapper as C/C++/CUDA host compiler.
+  nativeBuildInputs = with cudaPkgs; [
+    cmake
+    ninja
+    gcc14
+  ] ++ (with cudaPkgs.cudaPackages; [
+    cuda_nvcc
+  ]);
+
+  buildInputs = with cudaPkgs.cudaPackages; [
+    cuda_cudart
+    libcublas
+  ];
+
+  cmakeFlags = [
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DCMAKE_C_COMPILER=${pkgs.gcc14}/bin/gcc"
+    "-DCMAKE_CXX_COMPILER=${pkgs.gcc14}/bin/g++"
+    "-DCMAKE_CUDA_HOST_COMPILER=${pkgs.gcc14}/bin/g++"
+    "-DCMAKE_CUDA_ARCHITECTURES=86;89"
+  ];
+
+  # The server/ and tools/ trees are Python; build only the engine targets.
+  buildTargets = [ "qengine" "qflash" "flash_run" ];
+
+  meta = {
+    description = "Fast open-source LLM inference engine in C++/CUDA (Flash-Next engine, CUDA sm_86+sm_89)";
+    homepage = "https://github.com/bpx03/QEngine";
+    license = pkgs.lib.licenses.mit;
+    platforms = [ "x86_64-linux" ];
+    mainProgram = "flash_run";
+  };
+})

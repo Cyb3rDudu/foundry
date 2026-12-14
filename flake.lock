@@ -151,6 +151,22 @@
         "type": "github"
       }
     },
+    "qengine": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797146258,
+        "narHash": "sha256-JJP3BDyQzOPJkf9dolCfmoR+j54qwRduBWJIKn1fUPs=",
+        "owner": "bpx03",
+        "repo": "QEngine",
+        "rev": "df5f18d2f4c32adc73c4c0790882c4b6ea7a4cf5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "bpx03",
+        "repo": "QEngine",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "icloud-accountd": "icloud-accountd",
@@ -158,7 +174,8 @@
         "llama-cpp": "llama-cpp",
         "nixpkgs": "nixpkgs",
         "proxmox-nixos": "proxmox-nixos",
-        "pve-reims-patch-src": "pve-reims-patch-src"
+        "pve-reims-patch-src": "pve-reims-patch-src",
+        "qengine": "qengine"
       }
     },
     "systems": {

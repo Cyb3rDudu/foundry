@@ -54,6 +54,16 @@ cudaPkgs.cudaPackages.backendStdenv.mkDerivation (finalAttrs: {
   # The server/ and tools/ trees are Python; build only the engine targets.
   buildTargets = [ "qengine" "qflash" "flash_run" ];
 
+  # Upstream declares no CMake install rules; collect the artifacts by hand.
+  dontInstall = true;
+  installPhase = ''''
+    runHook preInstall
+    mkdir -p $out/bin $out/lib
+    cp libqengine.so libqflash.so $out/lib/
+    find . -maxdepth 2 -type f -name "flash_run" -executable -exec cp {} $out/bin/ \;
+    runHook postInstall
+  ''';
+
   meta = {
     description = "Fast open-source LLM inference engine in C++/CUDA (Flash-Next engine, CUDA sm_86+sm_89)";
     homepage = "https://github.com/bpx03/QEngine";

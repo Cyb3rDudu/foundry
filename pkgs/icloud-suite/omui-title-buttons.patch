@@ -1,47 +1,21 @@
---- a/src/shell.rs
-+++ b/src/shell.rs
-@@ -245,20 +245,40 @@
-     }
- }
- 
-+/// Whether this window's header bars show the window's buttons. Foundry builds
-+/// default to showing them (GNOME offers no compositor-side close or arrange);
-+/// `OMUI_TITLE_BUTTONS=0` restores the buttonless Omarchy look.
-+fn title_buttons() -> bool {
-+    std::env::var("OMUI_TITLE_BUTTONS").ok().as_deref() != Some("0")
-+}
+--- a/src/omui.css
++++ b/src/omui.css
+@@ -810,3 +810,18 @@
+ .banner:dir(rtl) { padding: 6px 12px 6px 8px; }
+ .toast:dir(rtl) { padding: 4px 12px 4px 4px; }
+ .dialog-close:dir(rtl) { margin: 10px 0 0 10px; }
 +
- /// Registers a hidden title bar, for a window whose header bars sit inside its content (a split view with one per
- /// pane). GTK then treats the window as client-decorated and adds no title bar of its own.
-+///
-+/// Foundry patch: with window buttons on (the default here; `OMUI_TITLE_BUTTONS=0`
-+/// restores upstream), a real header bar with the window's buttons takes the
-+/// hidden placeholder's place, so desktops without compositor-side close and
-+/// arrange (GNOME) keep an affordance.
- pub fn claim_titlebar(window: &impl IsA<gtk::Window>) {
-+    if title_buttons() {
-+        let bar = gtk::HeaderBar::new();
-+        bar.set_show_title_buttons(true);
-+        window.set_titlebar(Some(&bar));
-+        return;
-+    }
-     let placeholder = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-     placeholder.set_visible(false);
-     window.set_titlebar(Some(&placeholder));
- }
- 
--/// A header bar without window buttons: on a tiling desktop the compositor closes and arranges windows. With no
--/// `title` it shows the window's own; [`header_without_title`] shows none. It serves as a window's title bar and,
--/// with [`claim_titlebar`], inside content.
-+/// A header bar whose window buttons follow [`title_buttons`]: off upstream, where a tiling desktop's compositor
-+/// closes and arranges windows. With no `title` it shows the window's own; [`header_without_title`] shows none. It
-+/// serves as a window's title bar and, with [`claim_titlebar`], inside content.
- pub fn header(title: Option<&gtk::Widget>) -> gtk::HeaderBar {
-     let header = gtk::HeaderBar::new();
--    header.set_show_title_buttons(false);
-+    if !title_buttons() {
-+        header.set_show_title_buttons(false);
-+    }
-     header.set_title_widget(title);
-     header
- }
++/* Foundry patch: the window buttons a desktop without compositor-side close and
++   arrange (GNOME) needs stay in the theme's schema, but small, round and flat,
++   as libadwaita draws them, instead of the square bordered button. */
++headerbar button.titlebutton {
++  background: transparent;
++  border: none;
++  border-radius: 999px;
++  min-width: 28px;
++  min-height: 28px;
++  padding: 0;
++  margin: 0;
++}
++headerbar button.titlebutton:hover { background: alpha(@om_accent, 0.15); }
++headerbar button.titlebutton:active { background: alpha(@om_accent, 0.22); }

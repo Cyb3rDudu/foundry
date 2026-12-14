@@ -1,0 +1,113 @@
+diff -ruN a/calendar/src/bin/app/window.rs b/calendar/src/bin/app/window.rs
+--- a/calendar/src/bin/app/window.rs
++++ b/calendar/src/bin/app/window.rs
+@@ -963,6 +963,7 @@
+ fn build(app: &gtk::Application, banner: SignInBanner) -> Window {
+     let title = omui::Title::new(&tr("Calendar"), "");
+     let header = omui::header(Some(title.widget.upcast_ref()));
++    header.set_show_title_buttons(true);
+ 
+     let sidebar_toggle = gtk::ToggleButton::builder()
+         .icon_name(name::SIDEBAR)
+diff -ruN a/contacts/src/bin/app/window.rs b/contacts/src/bin/app/window.rs
+--- a/contacts/src/bin/app/window.rs
++++ b/contacts/src/bin/app/window.rs
+@@ -1189,6 +1189,7 @@
+     i18n::bind_tooltip(&delete_button, "Delete");
+     delete_button.set_action_name(Some("win.delete"));
+     let content_header = omui::header_without_title();
++    content_header.set_show_title_buttons(true);
+     content_header.pack_start(&back);
+     content_header.pack_end(&delete_button);
+     content_header.pack_end(&export_button);
+diff -ruN a/findmy/src/bin/app/window.rs b/findmy/src/bin/app/window.rs
+--- a/findmy/src/bin/app/window.rs
++++ b/findmy/src/bin/app/window.rs
+@@ -717,6 +717,7 @@
+ fn build(app: &gtk::Application, list: Rc<DeviceList>, map: Rc<DeviceMap>, banner: SignInBanner) -> Window {
+     let title = omui::Title::new("Find My", "");
+     let header = omui::header(Some(title.widget.upcast_ref()));
++    header.set_show_title_buttons(true);
+ 
+     let sidebar_toggle = gtk::ToggleButton::builder()
+         .icon_name(name::SIDEBAR)
+diff -ruN a/mail/src/bin/app/compose.rs b/mail/src/bin/app/compose.rs
+--- a/mail/src/bin/app/compose.rs
++++ b/mail/src/bin/app/compose.rs
+@@ -104,6 +104,7 @@
+     i18n::bind(&window, move |w| w.set_title(Some(&kind.title())));
+     let heading = Rc::new(omui::Title::new(&kind.title(), ""));
+     let header = omui::header(Some(heading.widget.upcast_ref()));
++    header.set_show_title_buttons(true);
+     i18n::on_change(&window, move || heading.set_title(&kind.title()));
+     let send = gtk::Button::builder().css_classes(["suggested-action"]).build();
+     i18n::bind_label(&send, "Send");
+diff -ruN a/mail/src/bin/app/window.rs b/mail/src/bin/app/window.rs
+--- a/mail/src/bin/app/window.rs
++++ b/mail/src/bin/app/window.rs
+@@ -1735,6 +1735,7 @@
+ 
+     // The reading pane: the actions over the conversation.
+     let reader_header = omui::header_without_title();
++    reader_header.set_show_title_buttons(true);
+     let back_to_list = tip_button(icons::name::BACK, "Conversations");
+     back_to_list.set_visible(false);
+     reader_header.pack_start(&back_to_list);
+diff -ruN a/notes/src/bin/app/window.rs b/notes/src/bin/app/window.rs
+--- a/notes/src/bin/app/window.rs
++++ b/notes/src/bin/app/window.rs
+@@ -220,6 +220,7 @@
+ 
+         // ---- the toolbar
+         let header = omui::header(None);
++        header.set_show_title_buttons(true);
+         // The sidebar button's tooltip says what it does now (sync_sidebar_button).
+         let sidebar_button = omui::icon_button(name::SIDEBAR, "");
+         let new_folder = omui::icon_button(name::NEW_FOLDER, "");
+diff -ruN a/photos/src/app.rs b/photos/src/app.rs
+--- a/photos/src/app.rs
++++ b/photos/src/app.rs
+@@ -52,7 +52,9 @@
+         .default_height(480)
+         .child(&page.widget)
+         .build();
+-    window.set_titlebar(Some(&omui::header(None)));
++    let header = omui::header(None);
++    header.set_show_title_buttons(true);
++    window.set_titlebar(Some(&header));
+     // The folder's name is the user's own; the sentences around it follow the language.
+     let (text, shown) = (page.clone(), folder.display().to_string());
+     i18n::bind(&window, move |window| {
+diff -ruN a/photos/src/ui/window.rs b/photos/src/ui/window.rs
+--- a/photos/src/ui/window.rs
++++ b/photos/src/ui/window.rs
+@@ -302,6 +302,7 @@
+     let grid = Grid::new();
+     let grid_title = omui::Title::new(&tr("All Photos"), "");
+     let grid_header = omui::header(Some(grid_title.widget.upcast_ref()));
++    grid_header.set_show_title_buttons(true);
+     // Shown while the window is too narrow for both panes.
+     let back = omui::icon_button(name::BACK, "");
+     i18n::bind_tooltip(&back, "Albums");
+diff -ruN a/reminders/src/bin/app/window.rs b/reminders/src/bin/app/window.rs
+--- a/reminders/src/bin/app/window.rs
++++ b/reminders/src/bin/app/window.rs
+@@ -901,7 +901,9 @@
+     };
+     words();
+     i18n::on_change(&window, words);
+-    window.set_titlebar(Some(&omui::header(None)));
++    let header = omui::header(None);
++    header.set_show_title_buttons(true);
++    window.set_titlebar(Some(&header));
+     keys(&window, false);
+     let parent = window.clone();
+     open.connect_clicked(move |_| {
+@@ -935,6 +937,7 @@
+     // Content: the add line and the reminders.
+     let content_title = omui::Title::new(&tr("Upcoming"), "");
+     let content_header = omui::header(Some(content_title.widget.upcast_ref()));
++    content_header.set_show_title_buttons(true);
+     // Shown while the window is too narrow for both panes.
+     let back = omui::icon_button(icons::name::BACK, "");
+     i18n::bind_tooltip(&back, "Lists");

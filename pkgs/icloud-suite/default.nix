@@ -27,37 +27,39 @@ let
   };
 
   # omui (the workspace's UI kit, a cargo git dependency) draws header bars
-  # without window buttons: Omarchy's compositor closes and arranges windows,
-  # so buttons are dead weight there. Under GNOME the same windows carry no
-  # close or maximize affordance at all, because GTK4 does client-side
-  # decorations and Mutter draws nothing on top. The patch makes the buttons
-  # the default and `OMUI_TITLE_BUTTONS=0` restore upstream behaviour:
-  # - omui::header keeps its window buttons when used as a title bar;
-  # - omui::claim_titlebar installs a real header bar instead of the hidden
-  #   placeholder, so split-view windows get one too.
-  # Applied to the vendored git checkout at preBuild: fetchCargoVendor lays
-  # git dependencies under vendor/source-git-*/omui-*/ with empty checksums,
-  # so cargo accepts the patched source without touching the lock.
+  # without window buttons: Omarchy's compositor closes and arranges windows.
+  # Under GNOME the same CSD windows carry no close or maximize affordance
+  # at all. Two patches give them one, in the theme's own schema:
+  # - window-buttons.patch turns the buttons on for exactly one header bar
+  #   per window — the title-bar header of single-pane windows, the content
+  #   header of split windows — so they sit top-right of the content and
+  #   nowhere else (not on the sidebar header, no extra bar above the split).
+  # - omui-title-buttons.patch styles them in the vendored omui checkout:
+  #   small, round and flat, as libadwaita draws them, instead of the square
+  #   bordered button the generic button rule gives them.
+  # The omui patch applies at preBuild: fetchCargoVendor lays git dependencies
+  # under vendor/source-git-*/omui-*/ with empty checksums, so cargo accepts
+  # the patched source without touching the lock.
   omuiTitleButtonsPatch = ./omui-title-buttons.patch;
 
   workspace = rustPlatform.buildRustPackage {
     pname = "icloud-for-omarchy-workspace";
     inherit version src;
 
+    patches = [ ./window-buttons.patch ];
     cargoHash = "sha256-f7oTaTtvdoOfjIsdT+pgaeww8lelSqJUPq0dH12mBaE=";
-
     nativeBuildInputs = [ pkg-config wrapGAppsHook4 ];
     buildInputs = [ gtk4 libshumate dbus glib pango gdk-pixbuf graphene sqlite webkitgtk_6_0 aws-lc ];
     buildFlags = [ "--workspace" "--bins" ];
     doCheck = false;
 
     preBuild = ''
-      omuiShell="$(find "$NIX_BUILD_TOP" -type f -path '*/source-git-*/omui-*/src/shell.rs' | head -n1)"
-      if [ -z "$omuiShell" ]; then
+      omuiCss="$(find "$NIX_BUILD_TOP" -type f -path '*/source-git-*/omui-*/src/omui.css' | head -n1)"
+      if [ -z "$omuiCss" ]; then
         echo "omui vendored source not found under $NIX_BUILD_TOP" >&2
         exit 1
       fi
-      patch -p1 -d "$(dirname "$(dirname "$omuiShell")")" < "${omuiTitleButtonsPatch}"
+      patch -p1 -d "$(dirname "$(dirname "$omuiCss")")" < "${omuiTitleButtonsPatch}"
     '';
 
     postInstall = ''

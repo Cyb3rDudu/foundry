@@ -1,14 +1,16 @@
 --- a/src/omui.css
 +++ b/src/omui.css
-@@ -810,3 +810,18 @@
+@@ -810,3 +810,20 @@
  .banner:dir(rtl) { padding: 6px 12px 6px 8px; }
  .toast:dir(rtl) { padding: 4px 12px 4px 4px; }
  .dialog-close:dir(rtl) { margin: 10px 0 0 10px; }
 +
 +/* Foundry patch: the window buttons a desktop without compositor-side close and
 +   arrange (GNOME) needs stay in the theme's schema, but small, round and flat,
-+   as libadwaita draws them, instead of the square bordered button. */
-+headerbar button.titlebutton {
++   as libadwaita draws them, instead of the square bordered button. GTK 4.16+
++   styles them as windowcontrols > button (with minimize/maximize/close classes,
++   no titlebutton class anymore). */
++headerbar windowcontrols > button {
 +  background: transparent;
 +  border: none;
 +  border-radius: 999px;
@@ -17,5 +19,5 @@
 +  padding: 0;
 +  margin: 0;
 +}
-+headerbar button.titlebutton:hover { background: alpha(@om_accent, 0.15); }
-+headerbar button.titlebutton:active { background: alpha(@om_accent, 0.22); }
++headerbar windowcontrols > button:hover { background: alpha(@om_accent, 0.15); }
++headerbar windowcontrols > button:active { background: alpha(@om_accent, 0.22); }

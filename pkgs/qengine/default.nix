@@ -55,7 +55,6 @@ cudaPkgs.cudaPackages.backendStdenv.mkDerivation (finalAttrs: {
   buildTargets = [ "qengine" "qflash" "flash_run" ];
 
   # Upstream declares no CMake install rules; collect the artifacts by hand.
-  dontInstall = true;
   installPhase = ''
     runHook preInstall
     mkdir -p $out/bin $out/lib

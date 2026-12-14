@@ -102,7 +102,11 @@ let
   '' + lib.optionalString (desktopBin != null) ''
     entry="icloud-${name}.desktop"
     install -Dm644 "${workspace}/share/applications/$entry" "$out/share/applications/$entry"
-    sed -i 's|^Exec=.*|Exec=${workspace}/bin/${desktopBin}|' "$out/share/applications/$entry"
+    # Exec stays name-based: resolved through PATH at launch, so a profile
+    # switch is picked up immediately. An absolute store path here would be
+    # cached by gnome-shell's app info across switches and keep launching
+    # the old build.
+    sed -i 's|^Exec=.*|Exec=${desktopBin}|' "$out/share/applications/$entry"
     icon="hicolor/scalable/apps/icloud-${name}.svg"
     install -Dm644 "${workspace}/share/icons/$icon" "$out/share/icons/$icon"
   '');

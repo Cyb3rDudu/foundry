@@ -39,6 +39,7 @@ cudaPkgs.cudaPackages.backendStdenv.mkDerivation (finalAttrs: {
 
   buildInputs = with cudaPkgs.cudaPackages; [
     cuda_cudart
+    cuda_nvprof
     libcublas
   ];
 

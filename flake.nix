@@ -73,6 +73,7 @@
         z13ctl-plus = pkgs.callPackage ./pkgs/z13ctl-plus { };
         hipfire = pkgs.callPackage ./pkgs/hipfire { };
         machines = pkgs.callPackage ./pkgs/machines { };
+        conversations = pkgs.callPackage ./pkgs/conversations { };
         icloud-accountd = pkgs.callPackage ./pkgs/icloud-accountd {
           src = icloud-accountd;
         };

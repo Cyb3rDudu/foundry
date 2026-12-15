@@ -52,12 +52,14 @@ def nar_hash(entry):
     raise ValueError("Cache entry has no NarHash")
 
 
-def merge(index, artifacts, expected_artifacts, public_key, revision):
+def merge(index, artifacts, expected_artifacts, public_key, revision, cached_roots=()):
     receipts = sorted(artifacts.glob("cache-*"))
     if {receipt.name for receipt in receipts} != set(expected_artifacts):
         raise ValueError("Incomplete package build receipts")
-    roots = set()
+    roots = set(cached_roots)
     entries = index["entries"]
+    if roots - entries.keys():
+        raise ValueError("Planned cache hits are missing from the current index")
     now = timestamp()
     for artifact in receipts:
         roots.update(store_hash(path) for path in (artifact / "roots").read_text().splitlines())
@@ -124,7 +126,8 @@ def main():
     publish.add_argument("index", type=Path)
     publish.add_argument("artifacts", type=Path)
     publish.add_argument("revision")
-    publish.add_argument("expected_artifacts", nargs="+")
+    publish.add_argument("expected_artifacts", nargs="*")
+    publish.add_argument("--cached-roots", type=Path)
 
     gc = commands.add_parser("prune")
     gc.add_argument("index", type=Path)
@@ -137,7 +140,8 @@ def main():
 
     index = json.loads(args.index.read_text())
     if args.command == "merge":
-        merge(index, args.artifacts, args.expected_artifacts, Path("public-key.txt").read_text(), args.revision)
+        cached_roots = json.loads(args.cached_roots.read_text()) if args.cached_roots else []
+        merge(index, args.artifacts, args.expected_artifacts, Path("public-key.txt").read_text(), args.revision, cached_roots)
     elif args.days < 1:
         parser.error("retention must be at least one day")
     elif not prune(index, args.days):

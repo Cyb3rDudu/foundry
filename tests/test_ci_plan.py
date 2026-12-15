@@ -2,21 +2,46 @@ import unittest
 
 from ci.plan import plan
 
+PUBLIC = "/nix/store/" + "a" * 32 + "-public"
+PRIVATE = "/nix/store/" + "b" * 32 + "-private"
+DEBUG = "/nix/store/" + "c" * 32 + "-public-debug"
+
 
 class PlanTest(unittest.TestCase):
     def test_public_exports_are_automatic_and_aliases_share_the_target(self):
         config = {"aliases": {"default": "public"}, "privateRepositories": {"private": ["source"]}}
-        self.assertEqual(plan(["default", "public", "private"], config), {
+        result = plan({"default": [PUBLIC], "public": [PUBLIC], "private": [PRIVATE]}, config,
+                      {"entries": {}})
+        self.assertEqual(result["matrix"], {
             "include": [
                 {"package": "private", "privateRepositories": "source"},
                 {"package": "public", "privateRepositories": ""},
             ],
         })
 
+    def test_only_packages_with_every_output_cached_are_skipped(self):
+        config = {"aliases": {}, "privateRepositories": {}}
+        index = {"entries": {"a" * 32: {"narinfo": f"StorePath: {PUBLIC}\n"}}}
+        result = plan({"public": [PUBLIC, DEBUG]}, config, index)
+        self.assertEqual([job["package"] for job in result["matrix"]["include"]], ["public"])
+        self.assertTrue(result["publish"])
+
+    def test_all_cached_outputs_trigger_only_a_changed_root_publication(self):
+        config = {"aliases": {}, "privateRepositories": {}}
+        index = {"entries": {"a" * 32: {"narinfo": f"StorePath: {PUBLIC}\n"}}}
+        result = plan({"public": [PUBLIC]}, config, index)
+        self.assertEqual(result["matrix"], {"include": []})
+        self.assertEqual(result["cached_roots"], ["a" * 32])
+        self.assertTrue(result["publish"])
+        index["current_roots"] = result["cached_roots"]
+        self.assertFalse(plan({"public": [PUBLIC]}, config, index)["publish"])
+
     def test_stale_aliases_fail_planning(self):
         with self.assertRaisesRegex(ValueError, "Invalid flake alias"):
-            plan(["default", "public"], {"aliases": {"default": "missing"}, "privateRepositories": {}})
+            plan({"default": [PUBLIC], "public": [PUBLIC]},
+                 {"aliases": {"default": "missing"}, "privateRepositories": {}}, {"entries": {}})
 
     def test_private_source_for_unknown_package_fails_planning(self):
         with self.assertRaisesRegex(ValueError, "unknown packages"):
-            plan(["public"], {"aliases": {}, "privateRepositories": {"missing": ["source"]}})
+            plan({"public": [PUBLIC]}, {"aliases": {}, "privateRepositories": {"missing": ["source"]}},
+                 {"entries": {}})

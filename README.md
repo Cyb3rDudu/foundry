@@ -33,18 +33,21 @@ committed to this repository.
    the form `"my-tool": ["my-private-repo"]`. The Foundry GitHub App needs
    read access to each listed repository.
 4. Run `nix eval --raw .#packages.x86_64-linux.<name>.drvPath` to check the
-   recipe. After pushing to `main`, look for `Build <name>` in **Publish
-   Binary Cache**.
+   recipe. After pushing to `main`, check the plan in **Publish Binary Cache**.
+   The plan lists each package that gets a build job.
 
-Every package export gets its own job automatically. For a second name for
-an existing package, add the alias to `aliases` in `ci/packages.json`. The
-flake exposes both names and CI builds the target once.
+Every package export is checked automatically. For a second name for an
+existing package, add the alias to `aliases` in `ci/packages.json`. The
+flake exposes both names and CI plans the target once.
 
 ## Cache publication
 
-Each package runs in a separate GitHub-hosted job and has its own logs and
-retry status. When several packages share an uncached dependency, their jobs
-may each build it. Jobs that use private sources get a short-lived GitHub App
+The plan compares the exact store paths of all package outputs with the
+published Foundry index. A package gets its own GitHub-hosted build job when
+an output path is missing. If all outputs are cached and the set of release
+outputs is unchanged, the run ends after planning. When several packages
+share an uncached dependency, their jobs may each build it. The planner and
+build jobs that use private sources get a short-lived GitHub App
 token scoped to the repositories they need. Each job resolves its package
 early and builds the resulting store derivation directly, so a long
 compilation can continue after the token expires. The jobs remove unused
@@ -52,7 +55,8 @@ Android and .NET SDKs, free build-time dependencies before export, and keep
 only one compressed NAR on disk at a time.
 
 Build jobs upload signed NARs and hand off small receipts. The final job
-updates the OCI index after every package job succeeds. The publish and prune
+updates the OCI index after every planned package job succeeds. It includes
+both cached and newly built outputs in the release. The publish and prune
 workflows share a concurrency group. An unreadable index, an invalid
 signing key or a failed upload fails the run.
 

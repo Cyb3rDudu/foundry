@@ -47,9 +47,17 @@ class CacheIndexTest(unittest.TestCase):
             index = {"entries": {"old": entry()}}
             with self.assertRaisesRegex(ValueError, "Incomplete"):
                 cache.merge(index, artifacts, ["cache-test", "cache-missing"], "key", "revision")
-            cache.merge(index, artifacts, ["cache-test"], "key", "revision")
+            cache.merge(index, artifacts, ["cache-test"], "key", "revision", ["old"])
             self.assertEqual(set(index["entries"]), {"old", "new"})
-            self.assertEqual(index["current_roots"], ["new"])
+            self.assertEqual(index["current_roots"], ["new", "old"])
+
+    def test_merge_can_publish_cached_roots_without_builds(self):
+        with TemporaryDirectory() as tmp:
+            index = {"entries": {"cached": entry()}, "current_roots": ["old"]}
+            with self.assertRaisesRegex(ValueError, "cache hits are missing"):
+                cache.merge(index, Path(tmp), [], "key", "revision", ["missing"])
+            cache.merge(index, Path(tmp), [], "key", "revision", ["cached"])
+            self.assertEqual(index["current_roots"], ["cached"])
 
     def test_receipt_requires_the_foundry_signature(self):
         data = {"narHash": "sha256:test", "narSize": 1, "references": [], "signatures": ["other:test"]}

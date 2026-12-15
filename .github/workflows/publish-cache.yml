@@ -23,22 +23,54 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.packages.outputs.matrix }}
+      build: ${{ steps.packages.outputs.build }}
+      publish: ${{ steps.packages.outputs.publish }}
+      cached_roots: ${{ steps.packages.outputs.cached_roots }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: DeterminateSystems/nix-installer-action@main
-      - name: Plan one job per package
-        id: packages
+      - name: List private source repositories
+        id: sources
         run: |
-          set -o pipefail
-          matrix=$(nix eval --no-write-lock-file --json .#packages.x86_64-linux \
-            --apply builtins.attrNames | python3 ci/plan.py)
-          printf 'matrix=%s\n' "$matrix" >> "$GITHUB_OUTPUT"
+          repositories=$(jq -r '[.privateRepositories[][]] | unique | join(",")' ci/packages.json)
+          printf 'repositories=%s\n' "$repositories" >> "$GITHUB_OUTPUT"
+      - uses: actions/create-github-app-token@v2
+        if: steps.sources.outputs.repositories != ''
+        id: app-token
+        with:
+          app-id: ${{ secrets.ICLOUD_APP_ID }}
+          private-key: ${{ secrets.ICLOUD_APP_KEY }}
+          owner: Cyb3rDudu
+          repositories: ${{ steps.sources.outputs.repositories }}
+      - uses: DeterminateSystems/nix-installer-action@main
+        with:
+          extra-conf: |
+            ${{ steps.app-token.outputs.token && format('access-tokens = github.com={0}', steps.app-token.outputs.token) || '' }}
+            extra-trusted-users = runner
+            extra-substituters = https://cache.saumon.network/proxmox-nixos
+            extra-trusted-public-keys = proxmox-nixos:D9RYSWpQQC/msZUWphOY2I5RLH5Dd6yQcaHIuug7dWM=
+      - name: Plan builds for uncached packages
+        id: packages
+        env:
+          NIXCACHE_REGISTRY_CREDENTIAL: ${{ secrets.NIXCACHE_REGISTRY_CREDENTIAL }}
+        run: |
+          source lib/cache-builder.sh
+          read_cache_index "$RUNNER_TEMP/current-index.json"
+          start_self_substituter
+          trap 'if [[ -n "${SELF_PROXY_PID:-}" ]]; then kill "$SELF_PROXY_PID" 2>/dev/null || true; fi' EXIT
+          nix eval --no-write-lock-file --json .#packages.x86_64-linux \
+            --apply 'builtins.mapAttrs (_: package: map (output: (builtins.getAttr output package).outPath) package.outputs)' \
+            | python3 ci/plan.py "$RUNNER_TEMP/current-index.json" > "$RUNNER_TEMP/plan.json"
+          jq -cr '"matrix=\(.matrix)", "build=\(.matrix.include | length > 0)",
+            "publish=\(.publish)", "cached_roots=\(.cached_roots)"' "$RUNNER_TEMP/plan.json" >> "$GITHUB_OUTPUT"
+          jq -r '"Packages to build: \(.matrix.include | length)",
+            (.matrix.include[] | "- `\(.package)`")' "$RUNNER_TEMP/plan.json" >> "$GITHUB_STEP_SUMMARY"
 
   build:
     name: Build ${{ matrix.package }}
     needs: plan
+    if: needs.plan.outputs.build == 'true'
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -93,12 +125,17 @@ jobs:
 
   publish:
     needs: [plan, build]
+    if: >-
+      ${{ !cancelled() && needs.plan.outputs.publish == 'true' &&
+          (needs.build.result == 'success' ||
+           (needs.plan.outputs.build == 'false' && needs.build.result == 'skipped')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - uses: actions/download-artifact@v4
+        if: needs.plan.outputs.build == 'true'
         with:
           pattern: cache-*
           path: ${{ runner.temp }}/cache-artifacts
@@ -107,14 +144,16 @@ jobs:
       - name: Publish the complete signed index
         env:
           BUILD_MATRIX: ${{ needs.plan.outputs.matrix }}
+          CACHED_ROOTS: ${{ needs.plan.outputs.cached_roots }}
           NIXCACHE_REGISTRY_CREDENTIAL: ${{ secrets.NIXCACHE_REGISTRY_CREDENTIAL }}
         run: |
           source lib/cache-builder.sh
-          expected=$(jq -er '.include[] | "cache-" + .package' <<< "$BUILD_MATRIX")
-          mapfile -t expected_artifacts <<< "$expected"
+          jq -r '.include[] | "cache-" + .package' <<< "$BUILD_MATRIX" > "$RUNNER_TEMP/expected-artifacts"
+          mapfile -t expected_artifacts < "$RUNNER_TEMP/expected-artifacts"
+          printf '%s\n' "$CACHED_ROOTS" > "$RUNNER_TEMP/cached-roots.json"
           read_cache_index "$RUNNER_TEMP/current-index.json"
           python3 lib/cache-index.py merge "$RUNNER_TEMP/current-index.json" "$RUNNER_TEMP/cache-artifacts" "$GITHUB_SHA" \
-            "${expected_artifacts[@]}" \
+            "${expected_artifacts[@]}" --cached-roots "$RUNNER_TEMP/cached-roots.json" \
             > "$RUNNER_TEMP/new-index.json"
           publish_cache_index "$RUNNER_TEMP/new-index.json"
           jq -r '"Published \(.entries | length) cached paths for \(.current_roots | length) outputs."' \

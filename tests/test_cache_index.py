@@ -59,6 +59,40 @@ class CacheIndexTest(unittest.TestCase):
             cache.merge(index, Path(tmp), [], "key", "revision", ["cached"])
             self.assertEqual(index["current_roots"], ["cached"])
 
+    def test_partial_build_publishes_successes_and_protects_both_releases(self):
+        with TemporaryDirectory() as tmp:
+            artifacts = Path(tmp)
+            successful = artifacts / "cache-qengine"
+            successful.mkdir()
+            (successful / "roots").write_text("/nix/store/new-qengine\n")
+            (successful / "receipts.jsonl").write_text(json.dumps({"hash": "new", **entry("dep-lib")}) + "\n")
+            index = {"entries": {"old": entry(), "dep": entry(), "stale": entry()},
+                     "revision": "last-success", "current_roots": ["old"]}
+            expected = ["cache-qengine", "cache-conversations"]
+            self.assertTrue(cache.merge(index, artifacts, expected, "key", "partial", partial=True))
+            self.assertEqual(index["revision"], "last-success")
+            self.assertEqual(index["current_roots"], ["old"])
+            self.assertEqual(index["partial_roots"], ["new"])
+
+            index["entries"]["new"]["added"] = "2000-01-01T00:00:00Z"
+            self.assertTrue(cache.prune(index, 30))
+            self.assertEqual(set(index["entries"]), {"old", "new", "dep"})
+
+            self.assertTrue(cache.merge(index, artifacts / "none", [], "key", "success", ["new"]))
+            self.assertEqual(index["revision"], "success")
+            self.assertEqual(index["current_roots"], ["new"])
+            self.assertNotIn("partial_roots", index)
+
+    def test_partial_run_without_successful_package_leaves_index_intact(self):
+        with TemporaryDirectory() as tmp:
+            index = {"entries": {}, "revision": "previous"}
+            expected = ["cache-conversations"]
+            self.assertFalse(cache.merge(index, Path(tmp), expected, "key", "partial", partial=True))
+            self.assertEqual(index, {"entries": {}, "revision": "previous"})
+            (Path(tmp) / "cache-unplanned").mkdir()
+            with self.assertRaisesRegex(ValueError, "Unexpected"):
+                cache.merge(index, Path(tmp), expected, "key", "partial", partial=True)
+
     def test_receipt_requires_the_foundry_signature(self):
         data = {"narHash": "sha256:test", "narSize": 1, "references": [], "signatures": ["other:test"]}
         with patch("sys.stdin", StringIO(json.dumps([data]))):

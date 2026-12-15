@@ -52,17 +52,26 @@ def nar_hash(entry):
     raise ValueError("Cache entry has no NarHash")
 
 
-def merge(index, artifacts, expected_artifacts, public_key, revision, cached_roots=()):
+def merge(index, artifacts, expected_artifacts, public_key, revision, cached_roots=(), *, partial=False):
     receipts = sorted(artifacts.glob("cache-*"))
-    if {receipt.name for receipt in receipts} != set(expected_artifacts):
+    artifact_names = {receipt.name for receipt in receipts}
+    expected = set(expected_artifacts)
+    if artifact_names - expected:
+        raise ValueError("Unexpected package build receipts")
+    if not partial and expected - artifact_names:
         raise ValueError("Incomplete package build receipts")
-    roots = set(cached_roots)
+    if partial and not receipts:
+        return False
+    roots = set() if partial else set(cached_roots)
     entries = index["entries"]
     if roots - entries.keys():
         raise ValueError("Planned cache hits are missing from the current index")
     now = timestamp()
     for artifact in receipts:
-        roots.update(store_hash(path) for path in (artifact / "roots").read_text().splitlines())
+        outputs = (artifact / "roots").read_text().splitlines()
+        if not outputs:
+            raise ValueError(f"No build output roots in {artifact.name}")
+        roots.update(store_hash(path) for path in outputs)
         for line in (artifact / "receipts.jsonl").read_text().splitlines():
             item = json.loads(line)
             key = item.pop("hash")
@@ -75,10 +84,16 @@ def merge(index, artifacts, expected_artifacts, public_key, revision, cached_roo
     index.update({
         "generated": now,
         "public_key": public_key.strip(),
-        "revision": revision,
-        "current_roots": sorted(roots),
         "gc_roots": sorted(set(index.get("gc_roots", [])) | roots),
     })
+    if partial:
+        protected = set(index.get("partial_roots", [])) | roots
+        index["partial_roots"] = sorted(protected - set(index.get("current_roots", [])))
+    else:
+        index["revision"] = revision
+        index["current_roots"] = sorted(roots)
+        index.pop("partial_roots", None)
+    return True
 
 
 def prune(index, retention_days):
@@ -86,8 +101,8 @@ def prune(index, retention_days):
         raise ValueError("Publish a complete build before pruning the legacy index")
     cutoff = datetime.now(timezone.utc) - timedelta(days=retention_days)
     entries = index["entries"]
-    # Keep the closure of both the current release and every retained entry.
-    remaining = list(index["current_roots"])
+    # Keep the latest complete release, partial results and recent entries.
+    remaining = index["current_roots"] + index.get("partial_roots", [])
     remaining.extend(
         key for key, entry in entries.items()
         if not entry.get("added") or datetime.fromisoformat(entry["added"]) >= cutoff
@@ -128,6 +143,7 @@ def main():
     publish.add_argument("revision")
     publish.add_argument("expected_artifacts", nargs="*")
     publish.add_argument("--cached-roots", type=Path)
+    publish.add_argument("--partial", action="store_true")
 
     gc = commands.add_parser("prune")
     gc.add_argument("index", type=Path)
@@ -141,7 +157,9 @@ def main():
     index = json.loads(args.index.read_text())
     if args.command == "merge":
         cached_roots = json.loads(args.cached_roots.read_text()) if args.cached_roots else []
-        merge(index, args.artifacts, args.expected_artifacts, Path("public-key.txt").read_text(), args.revision, cached_roots)
+        if not merge(index, args.artifacts, args.expected_artifacts, Path("public-key.txt").read_text(),
+                     args.revision, cached_roots, partial=args.partial):
+            return
     elif args.days < 1:
         parser.error("retention must be at least one day")
     elif not prune(index, args.days):

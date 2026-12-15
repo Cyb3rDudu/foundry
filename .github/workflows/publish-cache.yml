@@ -127,7 +127,7 @@ jobs:
     needs: [plan, build]
     if: >-
       ${{ !cancelled() && needs.plan.outputs.publish == 'true' &&
-          (needs.build.result == 'success' ||
+          (needs.build.result == 'success' || needs.build.result == 'failure' ||
            (needs.plan.outputs.build == 'false' && needs.build.result == 'skipped')) }}
     runs-on: ubuntu-latest
     steps:
@@ -141,20 +141,31 @@ jobs:
           path: ${{ runner.temp }}/cache-artifacts
       - name: Check cache index logic
         run: python3 -B -m unittest discover -s tests
-      - name: Publish the complete signed index
+      - name: Publish available package outputs
         env:
           BUILD_MATRIX: ${{ needs.plan.outputs.matrix }}
+          BUILD_RESULT: ${{ needs.build.result }}
           CACHED_ROOTS: ${{ needs.plan.outputs.cached_roots }}
           NIXCACHE_REGISTRY_CREDENTIAL: ${{ secrets.NIXCACHE_REGISTRY_CREDENTIAL }}
         run: |
           source lib/cache-builder.sh
           jq -r '.include[] | "cache-" + .package' <<< "$BUILD_MATRIX" > "$RUNNER_TEMP/expected-artifacts"
           mapfile -t expected_artifacts < "$RUNNER_TEMP/expected-artifacts"
+          merge_options=()
+          if [[ "$BUILD_RESULT" == failure ]]; then
+            merge_options+=(--partial)
+          fi
           printf '%s\n' "$CACHED_ROOTS" > "$RUNNER_TEMP/cached-roots.json"
           read_cache_index "$RUNNER_TEMP/current-index.json"
           python3 lib/cache-index.py merge "$RUNNER_TEMP/current-index.json" "$RUNNER_TEMP/cache-artifacts" "$GITHUB_SHA" \
-            "${expected_artifacts[@]}" --cached-roots "$RUNNER_TEMP/cached-roots.json" \
+            "${expected_artifacts[@]}" --cached-roots "$RUNNER_TEMP/cached-roots.json" "${merge_options[@]}" \
             > "$RUNNER_TEMP/new-index.json"
+          if [[ ! -s "$RUNNER_TEMP/new-index.json" ]]; then
+            printf '%s\n' 'No package outputs to publish.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           publish_cache_index "$RUNNER_TEMP/new-index.json"
-          jq -r '"Published \(.entries | length) cached paths for \(.current_roots | length) outputs."' \
+          jq -r '"Cache index now contains \(.entries | length) paths.",
+            "Latest complete release: \(.revision // "none").",
+            "Additional outputs from partial builds: \(.partial_roots // [] | length)."' \
             "$RUNNER_TEMP/new-index.json" >> "$GITHUB_STEP_SUMMARY"

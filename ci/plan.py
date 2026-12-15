@@ -47,7 +47,7 @@ def plan(outputs, config, index):
     return {
         "matrix": {"include": jobs},
         "cached_roots": sorted(cached_roots),
-        "publish": bool(jobs) or cached_roots != set(index.get("current_roots", [])),
+        "publish": bool(jobs or index.get("partial_roots")) or cached_roots != set(index.get("current_roots", [])),
     }
 
 

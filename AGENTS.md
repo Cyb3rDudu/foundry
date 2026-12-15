@@ -31,4 +31,6 @@ repository.
 5. Use the `Publish Binary Cache` run for the pushed revision to verify the
    package outputs before updating a consumer pin. For cache misses, confirm
    the package job and final index publication. For cache hits, the planner
-   found the outputs in the published index.
+   found the outputs in the published index. The publisher can index a
+   successful package from a failed run. Only a complete run advances the
+   index revision and replaces the release roots.

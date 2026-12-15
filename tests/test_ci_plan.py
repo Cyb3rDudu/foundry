@@ -35,6 +35,8 @@ class PlanTest(unittest.TestCase):
         self.assertTrue(result["publish"])
         index["current_roots"] = result["cached_roots"]
         self.assertFalse(plan({"public": [PUBLIC]}, config, index)["publish"])
+        index["partial_roots"] = ["b" * 32]
+        self.assertTrue(plan({"public": [PUBLIC]}, config, index)["publish"])
 
     def test_stale_aliases_fail_planning(self):
         with self.assertRaisesRegex(ValueError, "Invalid flake alias"):

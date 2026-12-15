@@ -44,8 +44,8 @@ flake exposes both names and CI plans the target once.
 
 The plan compares the exact store paths of all package outputs with the
 published Foundry index. A package gets its own GitHub-hosted build job when
-an output path is missing. If all outputs are cached and the set of release
-outputs is unchanged, the run ends after planning. When several packages
+an output path is missing. If all outputs are cached and the index needs
+no release update, the run ends after planning. When several packages
 share an uncached dependency, their jobs may each build it. The planner and
 build jobs that use private sources get a short-lived GitHub App
 token scoped to the repositories they need. Each job resolves its package
@@ -55,16 +55,19 @@ Android and .NET SDKs, free build-time dependencies before export, and keep
 only one compressed NAR on disk at a time.
 
 Build jobs upload signed NARs and hand off small receipts. The final job
-updates the OCI index after every planned package job succeeds. It includes
-both cached and newly built outputs in the release. The publish and prune
-workflows share a concurrency group. An unreadable index, an invalid
-signing key or a failed upload fails the run.
+adds every successfully staged package to the OCI index, including when
+other package jobs fail. The run still reports the failure. The previous
+complete release and the additional package outputs stay protected until
+a complete run publishes the next release. The publish and prune workflows
+share a concurrency group. An unreadable index, an invalid signing key or a
+failed upload fails the affected job.
 
 The scheduled GC reports what it could prune using the index and recorded
 references. Use the manual workflow's `apply` option to publish a pruned
-index after reviewing the report. It protects the latest release and the
-closure of retained entries. A host pinned to an older release can still
-need entries older than the retention window. Space is reclaimed by the
+index after reviewing the report. It protects the latest complete release,
+partial build outputs and the closure of retained entries. A host pinned to
+an older release can still need entries older than the retention window.
+Space is reclaimed by the
 registry's own garbage collection after the relevant manifests and blobs
 are unreferenced.
 

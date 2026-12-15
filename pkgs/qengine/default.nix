@@ -52,14 +52,14 @@ cudaPkgs.cudaPackages.backendStdenv.mkDerivation (finalAttrs: {
   ];
 
   # The server/ and tools/ trees are Python; build only the engine targets.
-  buildTargets = [ "qengine" "qflash" "flash_run" ];
+  buildTargets = [ "qengine" "qflash" "flash_run" "qflash_q35" "flash_run_q35" ];
 
   # Upstream declares no CMake install rules; collect the artifacts by hand.
   installPhase = ''
     runHook preInstall
     mkdir -p $out/bin $out/lib
-    cp libqengine.so libqflash.so $out/lib/
-    cp flash_run $out/bin/
+    cp libqengine.so libqflash.so libqflash_q35.so $out/lib/
+    cp flash_run flash_run_q35 $out/bin/
     runHook postInstall
   '';
 

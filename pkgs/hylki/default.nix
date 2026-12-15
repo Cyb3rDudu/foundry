@@ -45,6 +45,7 @@ rustPlatform.buildRustPackage {
     gettext
     wrapGAppsHook4
     desktop-file-utils
+    rustPlatform.bindgenHook
   ];
 
   buildInputs = [

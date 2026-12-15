@@ -1,4 +1,5 @@
 import importlib.util
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -21,6 +22,32 @@ def entry(*references, nar_hash="sha256:test"):
 
 
 class CacheIndexTest(unittest.TestCase):
+    def test_latest_only_prune_keeps_deployed_paths_and_dependencies(self):
+        index = {
+            "current_roots": ["current"],
+            "entries": {"current": entry(), "deployed": entry("dep-lib"),
+                        "dep": entry(), "recent": {**entry(), "added": "2099-01-01T00:00:00Z"}},
+        }
+        self.assertTrue(cache.prune(index, 0, ["deployed"]))
+        self.assertEqual(set(index["entries"]), {"current", "deployed", "dep"})
+
+    def test_fleet_inventory_needs_a_fresh_snapshot_from_every_host(self):
+        with TemporaryDirectory() as tmp:
+            inventories = Path(tmp)
+            now = datetime(2026, 12, 15, 12, tzinfo=timezone.utc)
+            for host in ("halo", "carrier", "drone"):
+                (inventories / f"{host}.json").write_text(json.dumps({
+                    "version": 1, "host": host, "observed_at": "2026-12-15T09:00:00Z", "store_hashes": ["a" * 32],
+                }))
+            self.assertEqual(cache.deployed_roots(inventories, now), {"a" * 32})
+            drone = inventories / "drone.json"
+            drone.write_text(drone.read_text().replace("2026-12-15", "2026-12-13"))
+            with self.assertRaisesRegex(ValueError, "stale inventory for drone"):
+                cache.deployed_roots(inventories, now)
+            drone.unlink()
+            with self.assertRaisesRegex(ValueError, "Missing.*drone"):
+                cache.deployed_roots(inventories, now)
+
     def test_prune_keeps_old_dependencies_of_current_and_recent_paths(self):
         recent = {**entry("old2-lib"), "added": "2099-01-01T00:00:00Z"}
         index = {

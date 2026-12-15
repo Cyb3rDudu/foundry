@@ -4,6 +4,7 @@ import argparse
 from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
+import re
 import sys
 
 
@@ -96,16 +97,36 @@ def merge(index, artifacts, expected_artifacts, public_key, revision, cached_roo
     return True
 
 
-def prune(index, retention_days):
+def deployed_roots(inventories, now):
+    roots = set()
+    for host in ("halo", "carrier", "drone"):
+        try:
+            inventory = json.loads((inventories / f"{host}.json").read_text())
+            observed_at = datetime.fromisoformat(inventory["observed_at"])
+            paths = inventory["store_hashes"]
+            if (inventory.get("version") != 1 or inventory.get("host") != host
+                    or not isinstance(paths, list) or not paths or not all(
+                        isinstance(path, str) and re.fullmatch(r"[0-9a-z]{32}", path) for path in paths
+                    )):
+                raise ValueError
+            if not now - timedelta(hours=24) <= observed_at <= now + timedelta(minutes=5):
+                raise ValueError
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            raise ValueError(f"Missing, invalid or stale inventory for {host}") from None
+        roots.update(paths)
+    return roots
+
+
+def prune(index, retention_days, protected_roots=()):
     if "current_roots" not in index:
         raise ValueError("Publish a complete build before pruning the legacy index")
     cutoff = datetime.now(timezone.utc) - timedelta(days=retention_days)
     entries = index["entries"]
     # Keep the latest complete release, partial results and recent entries.
-    remaining = index["current_roots"] + index.get("partial_roots", [])
+    remaining = index["current_roots"] + index.get("partial_roots", []) + list(protected_roots)
     remaining.extend(
         key for key, entry in entries.items()
-        if not entry.get("added") or datetime.fromisoformat(entry["added"]) >= cutoff
+        if retention_days and (not entry.get("added") or datetime.fromisoformat(entry["added"]) >= cutoff)
     )
     live = set()
     while remaining:
@@ -148,6 +169,7 @@ def main():
     gc = commands.add_parser("prune")
     gc.add_argument("index", type=Path)
     gc.add_argument("days", type=int)
+    gc.add_argument("--inventories", type=Path, required=True)
 
     args = parser.parse_args()
     if args.command == "receipt":
@@ -160,10 +182,15 @@ def main():
         if not merge(index, args.artifacts, args.expected_artifacts, Path("public-key.txt").read_text(),
                      args.revision, cached_roots, partial=args.partial):
             return
-    elif args.days < 1:
-        parser.error("retention must be at least one day")
-    elif not prune(index, args.days):
-        return
+    else:
+        if args.days < 0:
+            parser.error("retention must be zero or more days")
+        try:
+            roots = deployed_roots(args.inventories, datetime.now(timezone.utc))
+        except ValueError as exc:
+            print(f"No safe cleanup plan: {exc}.", file=sys.stderr)
+            return
+        prune(index, args.days, roots)
     print(json.dumps(index, sort_keys=True))
 
 

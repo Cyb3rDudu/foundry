@@ -2,12 +2,12 @@ name: Garbage Collect Cache
 
 on:
   schedule:
-    - cron: '0 3 * * 0'
+    - cron: '17 3 * * *'
   workflow_dispatch:
     inputs:
       retention_days:
-        description: Retention in days
-        default: '30'
+        description: Extra retention in days beyond deployed and current outputs
+        default: '1'
         type: string
       apply:
         description: Publish the pruned index
@@ -28,16 +28,56 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/create-github-app-token@v2
+        id: inventory-token
+        continue-on-error: true
+        with:
+          app-id: ${{ secrets.ICLOUD_APP_ID }}
+          private-key: ${{ secrets.ICLOUD_APP_KEY }}
+          owner: Cyb3rDudu
+          repositories: nix-conf
+          permission-contents: read
+      - name: Read private deployment inventories
+        env:
+          GH_TOKEN: ${{ steps.inventory-token.outputs.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/fleet"
+          if [[ -z "$GH_TOKEN" ]]; then
+            printf '%s\n' 'Deployment inventory access is unavailable.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          for host in halo carrier drone; do
+            if gh api --method GET repos/Cyb3rDudu/nix-conf/contents/inventory.json \
+                -H 'Accept: application/vnd.github.raw+json' -f "ref=foundry-cache/$host" \
+                > "$RUNNER_TEMP/fleet/$host.download" 2>/dev/null; then
+              mv "$RUNNER_TEMP/fleet/$host.download" "$RUNNER_TEMP/fleet/$host.json"
+            fi
+          done
       - name: Report or prune old cache entries
         env:
           NIXCACHE_REGISTRY_CREDENTIAL: ${{ secrets.NIXCACHE_REGISTRY_CREDENTIAL }}
-          RETENTION_DAYS: ${{ inputs.retention_days || '30' }}
-          APPLY: ${{ inputs.apply || false }}
+          VULTR_API_KEY: ${{ secrets.VULTR_API_KEY }}
+          VULTR_REGISTRY_ID: ${{ vars.VULTR_REGISTRY_ID }}
+          RETENTION_DAYS: ${{ inputs.retention_days || '1' }}
+          APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
         run: |
           source lib/cache-builder.sh
           read_cache_index "$RUNNER_TEMP/current-index.json"
           python3 lib/cache-index.py prune "$RUNNER_TEMP/current-index.json" "$RETENTION_DAYS" \
+            --inventories "$RUNNER_TEMP/fleet" \
             > "$RUNNER_TEMP/pruned-index.json"
-          if [[ "$APPLY" == true && -s "$RUNNER_TEMP/pruned-index.json" ]]; then
+          if [[ ! -s "$RUNNER_TEMP/pruned-index.json" ]]; then
+            printf '%s\n' 'Cleanup skipped because the fleet inventory is incomplete or stale.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [[ "$APPLY" != true ]]; then
+            exit 0
+          fi
+          if ! cmp -s <(jq -S . "$RUNNER_TEMP/current-index.json") <(jq -S . "$RUNNER_TEMP/pruned-index.json"); then
             publish_cache_index "$RUNNER_TEMP/pruned-index.json"
+          fi
+          if [[ -n "$VULTR_API_KEY" && -n "$VULTR_REGISTRY_ID" ]]; then
+            python3 lib/prune-registry-manifests.py >> "$GITHUB_STEP_SUMMARY"
+          else
+            printf '%s\n' 'Vultr API access is required to remove superseded manifests.' >> "$GITHUB_STEP_SUMMARY"
           fi

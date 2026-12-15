@@ -62,14 +62,27 @@ a complete run publishes the next release. The publish and prune workflows
 share a concurrency group. An unreadable index, an invalid signing key or a
 failed upload fails the affected job.
 
-The scheduled GC reports what it could prune using the index and recorded
-references. Use the manual workflow's `apply` option to publish a pruned
-index after reviewing the report. It protects the latest complete release,
-partial build outputs and the closure of retained entries. A host pinned to
-an older release can still need entries older than the retention window.
-Space is reclaimed by the
-registry's own garbage collection after the relevant manifests and blobs
-are unreferenced.
+## Cache cleanup
+
+The GC workflow runs daily at 03:17 UTC. It protects the latest complete
+release, partial build outputs and the actual store closures reported by
+Halo, Carrier and Drone. It keeps one extra day of uploads by default.
+The private `nix-conf` branches `foundry-cache/<host>` carry the inventories.
+Each report must be less than 24 hours old. If a host report is missing,
+invalid or stale, the job leaves the cache untouched.
+
+Grant the existing GitHub App read access to the private `nix-conf` repo.
+Deploy the `foundry-cache-inventory` timer on each host and check that it can
+push its private branch using the user's GitHub SSH key. The manual GC
+workflow previews changes by default. Use `apply` to publish the pruned
+index and `retention_days: 0` to keep only protected paths.
+
+To remove superseded registry manifests as well, configure the
+`VULTR_REGISTRY_ID` repository variable and a `VULTR_API_KEY` secret with
+access to list and delete artifacts in the registry. The job only deletes
+untagged Foundry index manifests in `nix-cache` and rechecks the active index
+before deletion. Without these credentials the job can shrink the index,
+and old manifests may still keep blobs in Vultr storage.
 
 ## Proxmox QEMU with Reims
 

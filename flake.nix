@@ -74,6 +74,7 @@
         hipfire = pkgs.callPackage ./pkgs/hipfire { };
         machines = pkgs.callPackage ./pkgs/machines { };
         conversations = pkgs.callPackage ./pkgs/conversations { };
+        reims-util = pkgs.callPackage ./pkgs/reims-util { };
         icloud-accountd = pkgs.callPackage ./pkgs/icloud-accountd {
           src = icloud-accountd;
         };
@@ -99,6 +100,7 @@
           reims-vgpu = final.callPackage ./pkgs/reims-vgpu { };
           reims-ctl = final.callPackage ./pkgs/reims-ctl {
             reimsQemuBin = "${final.reims-vgpu.qemu}/bin/qemu-system-x86_64";
+            reimsUtilBin = "${final.reims-util}/bin/reims-util";
           };
           pve-qemu-reims = pveReims final final.reims-vgpu;
           nixcache-proxy = final.callPackage ./pkgs/nixcache-proxy { };
@@ -108,6 +110,7 @@
         let
           sys = pkgsFor "x86_64-linux";
           reims = sys.callPackage ./pkgs/reims-vgpu { };
+          reimsUtil = sys.callPackage ./pkgs/reims-util { };
           aliases = (builtins.fromJSON (builtins.readFile ./ci/packages.json)).aliases;
           packages = linuxPkgs sys // {
             nixcache-proxy = sys.callPackage ./pkgs/nixcache-proxy { };
@@ -116,7 +119,9 @@
             pve-qemu-reims = pveReims sys reims;
             reims-ctl = sys.callPackage ./pkgs/reims-ctl {
               reimsQemuBin = "${reims.qemu}/bin/qemu-system-x86_64";
+              reimsUtilBin = "${reimsUtil}/bin/reims-util";
             };
+            reims-util = reimsUtil;
           };
         in
         assert builtins.intersectAttrs aliases packages == { };

@@ -74,11 +74,13 @@
     type = "github";
     owner = "steelbrain";
     repo = "qemu-reims-vgpu";
-    # HEAD (3731afd)'s submodule pin (vendor/qemu): 4571bc5. The pin is
+    # The submodule pin (vendor/qemu) of the reims source above. The pin is
     # git-tree metadata — not part of the source archive — so it must be
-    # set manually per reims bump (prefetch the new hash alongside).
-    rev = "4571bc5fecb039e8cfd6837e077810fbe074e11b";
-    narHash = "sha256-lVllGNoO8SEYBQAsT7c5nxllDP5GQgbguWN6lHADCHA=";
+    # set manually per reims bump: query it with
+    #   gh api repos/steelbrain/reims-vgpu/contents/vendor/qemu?ref=<reims-rev>
+    # and prefetch the narHash alongside (nix flake prefetch).
+    rev = "31d53121f2af24c299b76824645953e4934aa98b";
+    narHash = "sha256-/tMt/erHVyZ//FWWWnHGq9d8JyGfe0pNy6/WTajFB64=";
   }
   # Git subproject that QEMU's meson would otherwise git-clone (keycodemapdb.wrap).
   # Upstream lives on GitLab (qemu-project).
@@ -222,7 +224,7 @@ rec {
 
   # 2) The QEMU fork, linked against (1).
   qemu = stdenv.mkDerivation {
-    name = "reims-qemu-11.1.50-c7a4f07";
+    name = "reims-qemu-11.1.90-31d5312";
     src = reimsQemuSrc;
 
     nativeBuildInputs = [ pkg-config (python3.withPackages (ps: [ ps.setuptools ps.qemu-qmp ps.wheel ps.pip ])) ninja meson flex bison perl ];

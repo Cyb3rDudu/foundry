@@ -30,6 +30,9 @@
   # Stage 2: store path of the QEMU fork binary (packages/reims-vgpu); the
   # wrapper sets it as the REIMS_CTL_QEMU default (users can override via env).
 , reimsQemuBin ? null
+  # The reims-util build matching this reims-ctl's pin (pkgs/reims-util);
+  # the wrapper sets it as the REIMS_CTL_UTIL default.
+, reimsUtilBin ? null
 }:
 let
   sources = callPackage ../../_sources/generated.nix { };
@@ -82,7 +85,7 @@ rustPlatform.buildRustPackage {
         libxext
         libxshmfence
       ]} \
-      --run 'export REIMS_CTL_UTIL="''${REIMS_CTL_UTIL:-''${HOME:-/home/dudu}/.cargo/bin/reims-util}"'\
+      ${lib.optionalString (reimsUtilBin != null) "--set-default REIMS_CTL_UTIL ${reimsUtilBin}"} \
       ${lib.optionalString (reimsQemuBin != null) "--set-default REIMS_CTL_QEMU ${reimsQemuBin}"} \
   '';
 

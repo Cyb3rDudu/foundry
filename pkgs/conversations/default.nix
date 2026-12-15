@@ -85,6 +85,15 @@ stdenv.mkDerivation (finalAttrs: {
     printf '[source]\nsource-crates-io = { replace-with = "vendored-sources" }\nvendored-sources = { directory = "%s/vendor" }\n' "$cargoDepsCopy" > .cargo-home/config.toml
   '';
 
+  postInstall = ''
+    # Drop the desktop entry's DBusActivatable flag: launchers would activate
+    # the app over the session bus, whose service-dir scan never sees a Home
+    # Manager generation flip, so activation silently fails after every
+    # switch. The name-based Exec resolves over PATH instead and survives
+    # switches untouched; the running app still owns its bus name.
+    sed -i '/^DBusActivatable=/d' "$out/share/applications/io.github.riyaniii.Conversations.desktop"
+  '';
+
   meta = {
     description = "Unofficial WhatsApp client for GNOME";
     homepage = "https://github.com/riyaniii/Conversations";

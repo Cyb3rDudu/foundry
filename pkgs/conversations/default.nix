@@ -18,6 +18,7 @@
 , gst_all_1
 , alsa-lib
 , pipewire
+, sqlcipher
 }:
 
 # Conversations is a GNOME-style Meson build: blueprint UI files, a gresource,
@@ -66,6 +67,7 @@ stdenv.mkDerivation (finalAttrs: {
     gst_all_1.gst-plugins-bad
     alsa-lib
     pipewire
+    sqlcipher
   ];
 
   # The build pins CARGO_HOME to <buildroot>/cargo-home, which would bypass

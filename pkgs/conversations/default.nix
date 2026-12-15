@@ -17,6 +17,8 @@
 , libadwaita
 , gst_all_1
 , alsa-lib
+, pipewire
+, libclang
 }:
 
 # Conversations is a GNOME-style Meson build: blueprint UI files, a gresource,
@@ -49,6 +51,7 @@ stdenv.mkDerivation (finalAttrs: {
     wrapGAppsHook4
     blueprint-compiler
     cmake
+    libclang
     desktop-file-utils
     gettext
     glib
@@ -63,7 +66,13 @@ stdenv.mkDerivation (finalAttrs: {
     gst_all_1.gst-plugins-good
     gst_all_1.gst-plugins-bad
     alsa-lib
+    pipewire
   ];
+
+  # pipewire-sys and libspa-sys generate their bindings against the pipewire
+  # headers at build time; bindgen needs libclang, system-deps needs the
+  # library's pkg-config file.
+  env.LIBCLANG_PATH = "${lib.getLib libclang}/lib";
 
   # The build pins CARGO_HOME to <buildroot>/cargo-home, which would bypass
   # the vendored sources; point it at a cargo home inside the source tree

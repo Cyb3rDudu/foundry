@@ -1,7 +1,7 @@
 {
   lib,
   rustPlatform,
-  fetchFromGitHub,
+  callPackage,
   pkg-config,
   cmake,
   clang,
@@ -30,16 +30,15 @@
 # IronRDP is a git dependency in Cargo.lock, hence importCargoLock instead
 # of cargoHash (fetchCargoTarball cannot fetch git sources).
 # aws-lc-sys builds its bundled aws-lc: needs cmake + clang.
+let
+  sources = callPackage ../../_sources/generated.nix { };
+in
+
 rustPlatform.buildRustPackage rec {
   pname = "rustconn";
-  version = "0.27.5";
+  version = lib.removePrefix "v" sources.rustconn.version;
 
-  src = fetchFromGitHub {
-    owner = "totoshko88";
-    repo = "RustConn";
-    tag = "v${version}";
-    hash = "sha256-n6mfIN6/9Wc2KSlI+i+Izq/NylN+mGXGue90YYVHgg0=";
-  };
+  src = sources.rustconn.src;
 
   cargoDeps = rustPlatform.importCargoLock {
     lockFile = ./Cargo.lock;

@@ -11,7 +11,7 @@
 , stdenv
 , makeWrapper
 , autoPatchelfHook
-, fetchurl
+, callPackage
 , gcc
 , libx11
 , libxcursor
@@ -25,17 +25,18 @@
 , fontconfig
 }:
 
+let
+  sources = callPackage ../../_sources/generated.nix { };
+in
+
 stdenv.mkDerivation rec {
   pname = "solidcraft";
-  version = "0.60.1";
+  version = sources.solidcraft.version;
 
-  src = fetchurl {
-    url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-${version}-linux-x86_64.tar.gz";
-    hash = "sha256-2HQImvudVb4Qx2HHfPr1Kx0knvVmlX4u4ApHJK37TMw=";
-  };
+  src = sources.solidcraft.src;
 
   # Verify upstream checksums deliberately (release's SHA256SUMS.txt);
-  # the fetchurl hash above pins the exact store path already.
+  # the nvfetcher pin's hash pins the exact store path already.
 
   nativeBuildInputs = [ autoPatchelfHook makeWrapper ];
 

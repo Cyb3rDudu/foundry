@@ -6,15 +6,26 @@
   dockerTools,
 }:
 {
+  conversations = {
+    pname = "conversations";
+    version = "v0.1.0";
+    src = fetchFromGitHub {
+      owner = "riyaniii";
+      repo = "Conversations";
+      rev = "v0.1.0";
+      fetchSubmodules = false;
+      sha256 = "sha256-ib9+Kht2L0hj0vHrj19yso5Ltz9DFIFb6furZBJy8H8=";
+    };
+  };
   earport = {
     pname = "earport";
-    version = "v0.8.0";
+    version = "v0.8.1";
     src = fetchFromGitHub {
       owner = "Anoryth";
       repo = "earport";
-      rev = "v0.8.0";
+      rev = "v0.8.1";
       fetchSubmodules = false;
-      sha256 = "sha256-/eaH4EiLDWl4tJvgfk/is/BMtOD6zMinBVTGfvYA8Rw=";
+      sha256 = "sha256-93fHtLhaeQAmlOhzsmX8ca24xT6ERWGulYkNRMMg6SA=";
     };
   };
   hipfire = {
@@ -30,13 +41,13 @@
   };
   hylki = {
     pname = "hylki";
-    version = "v2.0.0";
+    version = "v2.1.3";
     src = fetchFromGitHub {
       owner = "hyprlab";
       repo = "hylki";
-      rev = "v2.0.0";
+      rev = "v2.1.3";
       fetchSubmodules = false;
-      sha256 = "sha256-6Sp3/aZwXU9S3yJ8nF5cdnt1JL/TJRvNhqjuZ31DWmU=";
+      sha256 = "sha256-lahqx5PGMDXAYFbf1VtdNphmPIX2D/RHpmO2PR+trJk=";
     };
   };
   machines = {
@@ -52,10 +63,10 @@
   };
   memex = {
     pname = "memex";
-    version = "0.37.0";
+    version = "0.39.0";
     src = fetchurl {
-      url = "https://github.com/nicosuave/memex/releases/download/v0.37.0/memex-0.37.0-linux-x86_64.tar.gz";
-      sha256 = "sha256-INGcYsyZAqUn1IpYhCgFOgMMnGEC/kgTYx8LPUlPOgI=";
+      url = "https://github.com/nicosuave/memex/releases/download/v0.39.0/memex-0.39.0-linux-x86_64.tar.gz";
+      sha256 = "sha256-BBwH0RQlpxuXEv1Cpv78EWJY268MuOe8VLmAkqTPgBM=";
     };
   };
   mnemosyne = {
@@ -83,29 +94,73 @@
     };
     date = "2026-11-28";
   };
-  reims = {
-    pname = "reims";
-    version = "ddca6d22cc9e98dd1ae40f3df778359497e951c4";
+  pve-fake-subscription = {
+    pname = "pve-fake-subscription";
+    version = "c7823ee37e76f3d189c2e0e0de2659bd559c4f6b";
     src = fetchgit {
-      url = "https://github.com/steelbrain/reims-vgpu";
-      rev = "ddca6d22cc9e98dd1ae40f3df778359497e951c4";
+      url = "https://github.com/Jamesits/pve-fake-subscription";
+      rev = "c7823ee37e76f3d189c2e0e0de2659bd559c4f6b";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-VFuWxkwaefmJawyxy23fdauGDfH14MR70Kgi2Ls5aa8=";
+      sha256 = "sha256-1RZI7pnczwU8BbD5jWcF3L7VDoTYtHqNw/PVLDcM/Do=";
     };
-    date = "2026-12-10";
+    date = "2026-09-03";
+  };
+  reims = {
+    pname = "reims";
+    version = "aa9938785424748db8c74f6fda71510e345581b5";
+    src = fetchgit {
+      url = "https://github.com/steelbrain/reims-vgpu";
+      rev = "aa9938785424748db8c74f6fda71510e345581b5";
+      fetchSubmodules = false;
+      deepClone = false;
+      leaveDotGit = false;
+      sparseCheckout = [ ];
+      sha256 = "sha256-zslRSKZPtgSfMRnY+McboKlMUJUV5GgHKCfI2rHxIeU=";
+    };
+    date = "2026-12-15";
+  };
+  rustconn = {
+    pname = "rustconn";
+    version = "v0.27.10";
+    src = fetchFromGitHub {
+      owner = "totoshko88";
+      repo = "RustConn";
+      rev = "v0.27.10";
+      fetchSubmodules = false;
+      sha256 = "sha256-Wew0gLnSEnMkbZKXiZxeX/R7e57wRP6Rl9PqBq08VEs=";
+    };
   };
   scribe = {
     pname = "scribe";
-    version = "v0.3.52";
+    version = "v0.3.54";
     src = fetchFromGitHub {
       owner = "gnacho";
       repo = "scribe";
-      rev = "v0.3.52";
+      rev = "v0.3.54";
       fetchSubmodules = false;
-      sha256 = "sha256-q8xW1hXL1xyBcRvzTC94AosneMJ+lzszfXnnJYHCvoM=";
+      sha256 = "sha256-QkeEWXBKWBnLrvmrQtXs2FI4nT9w9uxR9DrrUYP7S3o=";
+    };
+  };
+  solidcraft = {
+    pname = "solidcraft";
+    version = "0.65.0";
+    src = fetchurl {
+      url = "https://github.com/tangency-labs/solidcraft/releases/download/v0.65.0/solidcraft-0.65.0-linux-x86_64.tar.gz";
+      sha256 = "sha256-8gTgmD52VThbET7of190af2h7OSj/OPX9ndDmPRd2ak=";
+    };
+  };
+  vesper = {
+    pname = "vesper";
+    version = "v0.2.4";
+    src = fetchFromGitHub {
+      owner = "Totaie";
+      repo = "Vesper";
+      rev = "v0.2.4";
+      fetchSubmodules = false;
+      sha256 = "sha256-klpW8GOmn+MHz5gLZBmeF/XL+Abn9srBe/rCkcXltXE=";
     };
   };
   z13ctl-plus = {

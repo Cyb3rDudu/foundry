@@ -1,6 +1,6 @@
 { lib
 , buildDotnetModule
-, fetchFromGitHub
+, callPackage
 , dotnetCorePackages
 , icu
 , openssl
@@ -19,16 +19,15 @@
 , libsecret
 }:
 
+let
+  sources = callPackage ../../_sources/generated.nix { };
+in
+
 buildDotnetModule rec {
   pname = "vesper";
-  version = "0.2.4";
+  version = lib.removePrefix "v" sources.vesper.version;
 
-  src = fetchFromGitHub {
-    owner = "Totaie";
-    repo = "Vesper";
-    rev = "v${version}";
-    hash = "sha256-klpW8GOmn+MHz5gLZBmeF/XL+Abn9srBe/rCkcXltXE=";
-  };
+  src = sources.vesper.src;
 
   dotnet-sdk = dotnetCorePackages.sdk_10_0_1xx;
   dotnet-runtime = dotnetCorePackages.runtime_10_0;

@@ -1,6 +1,6 @@
 { lib
 , stdenv
-, fetchFromGitHub
+, callPackage
 , meson
 , ninja
 , pkg-config
@@ -25,16 +25,15 @@
 # i18n-merged desktop/metainfo files, a GSettings schema, a search provider,
 # sounds and a D-Bus activation service, with the Rust binary built by a
 # custom_target that shells out to cargo.
+let
+  sources = callPackage ../../_sources/generated.nix { };
+in
+
 stdenv.mkDerivation (finalAttrs: {
   pname = "conversations";
-  version = "0.1.0";
+  version = lib.removePrefix "v" sources.conversations.version;
 
-  src = fetchFromGitHub {
-    owner = "riyaniii";
-    repo = "Conversations";
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-ib9+Kht2L0hj0vHrj19yso5Ltz9DFIFb6furZBJy8H8=";
-  };
+  src = sources.conversations.src;
 
   cargoDeps = rustPlatform.fetchCargoVendor {
     inherit (finalAttrs) pname version src;

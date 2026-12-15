@@ -1,4 +1,25 @@
 {
+    "conversations": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "conversations",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "riyaniii",
+            "repo": "Conversations",
+            "rev": "v0.1.0",
+            "sha256": "sha256-ib9+Kht2L0hj0vHrj19yso5Ltz9DFIFb6furZBJy8H8=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "v0.1.0"
+    },
     "earport": {
         "cargoLock": null,
         "date": null,
@@ -13,12 +34,12 @@
             "name": null,
             "owner": "Anoryth",
             "repo": "earport",
-            "rev": "v0.8.0",
-            "sha256": "sha256-/eaH4EiLDWl4tJvgfk/is/BMtOD6zMinBVTGfvYA8Rw=",
+            "rev": "v0.8.1",
+            "sha256": "sha256-93fHtLhaeQAmlOhzsmX8ca24xT6ERWGulYkNRMMg6SA=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "v0.8.0"
+        "version": "v0.8.1"
     },
     "hipfire": {
         "cargoLock": null,
@@ -55,12 +76,12 @@
             "name": null,
             "owner": "hyprlab",
             "repo": "hylki",
-            "rev": "v2.0.0",
-            "sha256": "sha256-6Sp3/aZwXU9S3yJ8nF5cdnt1JL/TJRvNhqjuZ31DWmU=",
+            "rev": "v2.1.3",
+            "sha256": "sha256-lahqx5PGMDXAYFbf1VtdNphmPIX2D/RHpmO2PR+trJk=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "v2.0.0"
+        "version": "v2.1.3"
     },
     "machines": {
         "cargoLock": null,
@@ -92,11 +113,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-INGcYsyZAqUn1IpYhCgFOgMMnGEC/kgTYx8LPUlPOgI=",
+            "sha256": "sha256-BBwH0RQlpxuXEv1Cpv78EWJY268MuOe8VLmAkqTPgBM=",
             "type": "url",
-            "url": "https://github.com/nicosuave/memex/releases/download/v0.37.0/memex-0.37.0-linux-x86_64.tar.gz"
+            "url": "https://github.com/nicosuave/memex/releases/download/v0.39.0/memex-0.39.0-linux-x86_64.tar.gz"
         },
-        "version": "0.37.0"
+        "version": "0.39.0"
     },
     "mnemosyne": {
         "cargoLock": null,
@@ -139,9 +160,29 @@
         },
         "version": "37c266a193015640fe22d068ba1597dcf68c04b6"
     },
+    "pve-fake-subscription": {
+        "cargoLock": null,
+        "date": "2026-09-03",
+        "extract": null,
+        "name": "pve-fake-subscription",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "rev": "c7823ee37e76f3d189c2e0e0de2659bd559c4f6b",
+            "sha256": "sha256-1RZI7pnczwU8BbD5jWcF3L7VDoTYtHqNw/PVLDcM/Do=",
+            "sparseCheckout": [],
+            "type": "git",
+            "url": "https://github.com/Jamesits/pve-fake-subscription"
+        },
+        "version": "c7823ee37e76f3d189c2e0e0de2659bd559c4f6b"
+    },
     "reims": {
         "cargoLock": null,
-        "date": "2026-12-10",
+        "date": "2026-12-15",
         "extract": null,
         "name": "reims",
         "passthru": null,
@@ -151,13 +192,34 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "ddca6d22cc9e98dd1ae40f3df778359497e951c4",
-            "sha256": "sha256-VFuWxkwaefmJawyxy23fdauGDfH14MR70Kgi2Ls5aa8=",
+            "rev": "aa9938785424748db8c74f6fda71510e345581b5",
+            "sha256": "sha256-zslRSKZPtgSfMRnY+McboKlMUJUV5GgHKCfI2rHxIeU=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/steelbrain/reims-vgpu"
         },
-        "version": "ddca6d22cc9e98dd1ae40f3df778359497e951c4"
+        "version": "aa9938785424748db8c74f6fda71510e345581b5"
+    },
+    "rustconn": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "rustconn",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "totoshko88",
+            "repo": "RustConn",
+            "rev": "v0.27.10",
+            "sha256": "sha256-Wew0gLnSEnMkbZKXiZxeX/R7e57wRP6Rl9PqBq08VEs=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "v0.27.10"
     },
     "scribe": {
         "cargoLock": null,
@@ -173,12 +235,48 @@
             "name": null,
             "owner": "gnacho",
             "repo": "scribe",
-            "rev": "v0.3.52",
-            "sha256": "sha256-q8xW1hXL1xyBcRvzTC94AosneMJ+lzszfXnnJYHCvoM=",
+            "rev": "v0.3.54",
+            "sha256": "sha256-QkeEWXBKWBnLrvmrQtXs2FI4nT9w9uxR9DrrUYP7S3o=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "v0.3.52"
+        "version": "v0.3.54"
+    },
+    "solidcraft": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "solidcraft",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-8gTgmD52VThbET7of190af2h7OSj/OPX9ndDmPRd2ak=",
+            "type": "url",
+            "url": "https://github.com/tangency-labs/solidcraft/releases/download/v0.65.0/solidcraft-0.65.0-linux-x86_64.tar.gz"
+        },
+        "version": "0.65.0"
+    },
+    "vesper": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "vesper",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "Totaie",
+            "repo": "Vesper",
+            "rev": "v0.2.4",
+            "sha256": "sha256-klpW8GOmn+MHz5gLZBmeF/XL+Abn9srBe/rCkcXltXE=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "v0.2.4"
     },
     "z13ctl-plus": {
         "cargoLock": null,

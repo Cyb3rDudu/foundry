@@ -3,20 +3,19 @@
 # that path itself, and the tool only fills it. Source: Jamesits/pve-fake-subscription.
 { lib
 , stdenv
-, fetchFromGitHub
+, callPackage
 , python3
 }:
 
+let
+  sources = callPackage ../../_sources/generated.nix { };
+in
+
 stdenv.mkDerivation {
   pname = "pve-fake-subscription";
-  version = "unstable-2026-12-12";
+  version = "unstable-${builtins.substring 0 8 sources.pve-fake-subscription.version}";
 
-  src = fetchFromGitHub {
-    owner = "Jamesits";
-    repo = "pve-fake-subscription";
-    rev = "c7823ee37e76f3d189c2e0e0de2659bd559c4f6b";
-    hash = "sha256-1RZI7pnczwU8BbD5jWcF3L7VDoTYtHqNw/PVLDcM/Do=";
-  };
+  src = sources.pve-fake-subscription.src;
 
   # patchShebangs rewrites the `#!/usr/bin/env python3` line, which needs the
   # interpreter present at build time.

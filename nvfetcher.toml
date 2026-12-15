@@ -49,3 +49,26 @@ fetch.git = "https://github.com/steelbrain/reims-vgpu"
 src.git = "https://github.com/Cyb3rDudu/OpenSound"
 src.branch = "i18n-system-locale"
 fetch.git = "https://github.com/Cyb3rDudu/OpenSound"
+
+[vesper]
+src.github_tag = "Totaie/Vesper"
+fetch.github = "Totaie/Vesper"
+
+[rustconn]
+src.github_tag = "totoshko88/RustConn"
+fetch.github = "totoshko88/RustConn"
+
+[solidcraft]
+src.github = "tangency-labs/solidcraft"
+src.prefix = "v"
+fetch.url = "https://github.com/tangency-labs/solidcraft/releases/download/v$ver/solidcraft-$ver-linux-x86_64.tar.gz"
+
+[conversations]
+src.github_tag = "riyaniii/Conversations"
+fetch.github = "riyaniii/Conversations"
+
+# no releases — track the branch tip; nvfetcher pins the commit sha
+[pve-fake-subscription]
+src.git = "https://github.com/Jamesits/pve-fake-subscription"
+src.branch = "master"
+fetch.git = "https://github.com/Jamesits/pve-fake-subscription"

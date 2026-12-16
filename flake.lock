@@ -18,16 +18,16 @@
     "icloud-accountd": {
       "flake": false,
       "locked": {
-        "lastModified": 1797413698,
-        "narHash": "sha256-uhfS09k8BYJjrS2buzq3elv7eOzvAyqtPkm7aZhVAGc=",
+        "lastModified": 1797415080,
+        "narHash": "sha256-BaRe6K5/1PAShzjf886q6w8hA3dV7M+5eAVIhgQLcmM=",
         "owner": "Cyb3rDudu",
         "repo": "icloud-accountd",
-        "rev": "75cb4b76d00bc49a421f28ce705e16e6bdb2ab63",
+        "rev": "9f8e687b8907d53e8ed0096adb789ec436af70b0",
         "type": "github"
       },
       "original": {
         "owner": "Cyb3rDudu",
-        "ref": "v0.1.6",
+        "ref": "v0.1.7",
         "repo": "icloud-accountd",
         "type": "github"
       }

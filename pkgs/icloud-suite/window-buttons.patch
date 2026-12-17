@@ -89,6 +89,18 @@ diff -ruN a/photos/src/ui/window.rs b/photos/src/ui/window.rs
      // Shown while the window is too narrow for both panes.
      let back = omui::icon_button(name::BACK, "");
      i18n::bind_tooltip(&back, "Albums");
+diff -ruN a/photos/src/ui/viewer.rs b/photos/src/ui/viewer.rs
+--- a/photos/src/ui/viewer.rs
++++ b/photos/src/ui/viewer.rs
+@@ -65,6 +65,7 @@
+ impl Viewer {
+     pub fn new() -> Viewer {
+         let title = omui::Title::new("", "");
+         let header = omui::header(Some(title.widget.upcast_ref()));
++        header.set_show_title_buttons(true);
+         let back = omui::icon_button(name::BACK, "");
+         i18n::bind_tooltip(&back, "Back");
+         header.pack_start(&back);
 diff -ruN a/reminders/src/bin/app/window.rs b/reminders/src/bin/app/window.rs
 --- a/reminders/src/bin/app/window.rs
 +++ b/reminders/src/bin/app/window.rs

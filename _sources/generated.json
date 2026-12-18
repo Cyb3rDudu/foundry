@@ -61,6 +61,25 @@
             "type": "github"
         },
         "version": "v0.4.8"
+    },    "hipfire-beta": {
+        "cargoLock": null,
+        "date": "2026-12-17",
+        "extract": null,
+        "name": "hipfire-beta",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "rev": "c53e7847696f20549401f7037ac55128608b290d",
+            "sha256": "sha256-uFpy0zucU6wl9Kx5B9dTDbWtHrgSwkROLvQdwyE9dn8=",
+            "sparseCheckout": [],
+            "type": "git",
+            "url": "https://github.com/warpfront/hipfire"
+        },
+        "version": "c53e7847696f20549401f7037ac55128608b290d"
     },
     "hylki": {
         "cargoLock": null,

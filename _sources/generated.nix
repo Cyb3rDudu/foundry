@@ -39,6 +39,20 @@
       sha256 = "sha256-hkRRbLHGcnSeHT84JBVuAOD2YLod9IFb2hKAxa2ijnE=";
     };
   };
+  hipfire-beta = {
+    pname = "hipfire-beta";
+    version = "c53e7847696f20549401f7037ac55128608b290d";
+    src = fetchgit {
+      url = "https://github.com/warpfront/hipfire";
+      rev = "c53e7847696f20549401f7037ac55128608b290d";
+      fetchSubmodules = false;
+      deepClone = false;
+      leaveDotGit = false;
+      sparseCheckout = [ ];
+      sha256 = "sha256-uFpy0zucU6wl9Kx5B9dTDbWtHrgSwkROLvQdwyE9dn8=";
+    };
+    date = "2026-12-17";
+  };
   hylki = {
     pname = "hylki";
     version = "v2.1.3";

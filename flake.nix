@@ -72,6 +72,7 @@
         scribe = pkgs.callPackage ./pkgs/scribe { };
         z13ctl-plus = pkgs.callPackage ./pkgs/z13ctl-plus { };
         hipfire = pkgs.callPackage ./pkgs/hipfire { };
+        hipfire-beta = pkgs.callPackage ./pkgs/hipfire-beta { };
         machines = pkgs.callPackage ./pkgs/machines { };
         conversations = pkgs.callPackage ./pkgs/conversations { };
         reims-util = pkgs.callPackage ./pkgs/reims-util { };

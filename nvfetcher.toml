@@ -19,6 +19,13 @@ fetch.github = "hyprlab/hylki"
 src.github = "warpfront/hipfire"
 fetch.github = "warpfront/hipfire"
 
+# no release carries the Qwen4-35B-A3B (arch 16) registry tags yet — track
+# the beta branch tip; nvfetcher pins the commit sha (halo test pin)
+[hipfire-beta]
+src.git = "https://github.com/warpfront/hipfire"
+src.branch = "beta"
+fetch.git = "https://github.com/warpfront/hipfire"
+
 [machines]
 src.github = "sachesi/machines"
 fetch.github = "sachesi/machines"

@@ -224,6 +224,34 @@ class CacheHandler(http.server.BaseHTTPRequestHandler):
         else:
             self.send_error(404)
 
+    def do_HEAD(self):
+        # Nix >= 2.35 probes narinfo availability with a HEAD request before
+        # committing to the GET; without this handler BaseHTTPRequestHandler
+        # answers 501 "Unsupported method" and Nix marks the whole cache
+        # unsubstitutable (seen on halo's nix 2.35.6; DeterminateSystems CI
+        # runners GET directly, which is why CI never noticed).
+        path = self.path.rstrip("/")
+        if path == "/nix-cache-info":
+            self._serve_head("text/x-nix-cache-info", len(get_nci_response()))
+        elif path == "/public-key":
+            index = cache_index.get()
+            pk = index.get("public_key", "")
+            if pk:
+                self._serve_head("text/plain", len(pk) + 1)
+            else:
+                self.send_error(404, "No public key configured")
+        elif path.endswith(".narinfo"):
+            self._serve_narinfo(path, head_only=True)
+        else:
+            self.send_error(404)
+
+    def _serve_head(self, content_type: str, length: int, status: int = 200):
+        """Send response headers without a body (HEAD requests)."""
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(length))
+        self.end_headers()
+
     def do_POST(self):
         path = self.path.rstrip("/")
         if path == "/_refresh":
@@ -276,17 +304,20 @@ class CacheHandler(http.server.BaseHTTPRequestHandler):
         body = json.dumps({"refreshed": True, "entries": count}).encode() + b"\n"
         self._serve_bytes(body, "application/json")
 
-    def _serve_narinfo(self, path: str):
+    def _serve_narinfo(self, path: str, head_only: bool = False):
         store_hash = path.lstrip("/").removesuffix(".narinfo")
 
         # Look up in our OCI index — instant, no network
         entry = cache_index.lookup(store_hash)
         if entry and "narinfo" in entry:
             body = entry["narinfo"].encode("utf-8")
-            self._serve_bytes(body, "text/x-nix-narinfo")
+            if head_only:
+                self._serve_head("text/x-nix-narinfo", len(body))
+            else:
+                self._serve_bytes(body, "text/x-nix-narinfo")
             return
 
-        # Fall back to upstream
+        # Fall back to upstream (GET only; a HEAD probe misses here)
         for cache_url in UPSTREAM_CACHES:
             data = fetch_url(f"{cache_url}/{store_hash}.narinfo", timeout=10)
             if data is not None:

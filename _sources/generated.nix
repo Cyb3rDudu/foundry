@@ -55,13 +55,13 @@
   };
   hylki = {
     pname = "hylki";
-    version = "v2.1.3";
+    version = "v2.2.0";
     src = fetchFromGitHub {
       owner = "hyprlab";
       repo = "hylki";
-      rev = "v2.1.3";
+      rev = "v2.2.0";
       fetchSubmodules = false;
-      sha256 = "sha256-lahqx5PGMDXAYFbf1VtdNphmPIX2D/RHpmO2PR+trJk=";
+      sha256 = "sha256-lwoMKWbT48pBUKCpQM5IdnEUHDVJZbHURBjrTI8Q7ZI=";
     };
   };
   machines = {
@@ -77,10 +77,10 @@
   };
   memex = {
     pname = "memex";
-    version = "0.39.0";
+    version = "0.40.0";
     src = fetchurl {
-      url = "https://github.com/nicosuave/memex/releases/download/v0.39.0/memex-0.39.0-linux-x86_64.tar.gz";
-      sha256 = "sha256-BBwH0RQlpxuXEv1Cpv78EWJY268MuOe8VLmAkqTPgBM=";
+      url = "https://github.com/nicosuave/memex/releases/download/v0.40.0/memex-0.40.0-linux-x86_64.tar.gz";
+      sha256 = "sha256-77Kema2jBZf3+a41yXStaPrzlO4ebEJXolIPaQc+4d4=";
     };
   };
   mnemosyne = {
@@ -138,13 +138,13 @@
   };
   rustconn = {
     pname = "rustconn";
-    version = "v0.27.10";
+    version = "v0.28.0";
     src = fetchFromGitHub {
       owner = "totoshko88";
       repo = "RustConn";
-      rev = "v0.27.10";
+      rev = "v0.28.0";
       fetchSubmodules = false;
-      sha256 = "sha256-Wew0gLnSEnMkbZKXiZxeX/R7e57wRP6Rl9PqBq08VEs=";
+      sha256 = "sha256-XfephGMst3WWHqP0yeqcP284vN61HTXEZ4USJxFHHYs=";
     };
   };
   scribe = {
@@ -160,10 +160,10 @@
   };
   solidcraft = {
     pname = "solidcraft";
-    version = "0.65.0";
+    version = "0.67.1";
     src = fetchurl {
-      url = "https://github.com/tangency-labs/solidcraft/releases/download/v0.65.0/solidcraft-0.65.0-linux-x86_64.tar.gz";
-      sha256 = "sha256-8gTgmD52VThbET7of190af2h7OSj/OPX9ndDmPRd2ak=";
+      url = "https://github.com/tangency-labs/solidcraft/releases/download/v0.67.1/solidcraft-0.67.1-linux-x86_64.tar.gz";
+      sha256 = "sha256-JnKWemTF7IkvRYhnYke+dMcuxZEbgV8gZRZiBv3EFzA=";
     };
   };
   vesper = {

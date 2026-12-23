@@ -35,11 +35,11 @@
     "ikllama": {
       "flake": false,
       "locked": {
-        "lastModified": 1797143687,
-        "narHash": "sha256-+j/HnTsXcfm9GL/STu9IYXpdR8/Y/2IR6AoHFaeVt6Q=",
+        "lastModified": 1798038087,
+        "narHash": "sha256-brEXAstPuqthnGhWN+gry/025qVt00EcLdtf9d3qjzQ=",
         "owner": "ikawrakow",
         "repo": "ik_llama.cpp",
-        "rev": "bc40f75d218eaf8f4256ed5f8d9b87120e8ecb1b",
+        "rev": "b5935930758b7363b213e1b05e828cad61362949",
         "type": "github"
       },
       "original": {
@@ -51,11 +51,11 @@
     "llama-cpp": {
       "flake": false,
       "locked": {
-        "lastModified": 1797150839,
-        "narHash": "sha256-2kwZGZn4Qc+bDY1ANGobcd8kaXpNRwHuSx/lmmnsohg=",
+        "lastModified": 1798038715,
+        "narHash": "sha256-wc66hmPcfIA+DrAhmx3tZLFgHyUvT3LB99dJsqlQezA=",
         "owner": "ggml-org",
         "repo": "llama.cpp",
-        "rev": "196ccf48fc73ff16df8fed486071afba1ff71031",
+        "rev": "962e7fd9a5a23501c02f6e3f36b02622f70566a3",
         "type": "github"
       },
       "original": {
@@ -154,11 +154,11 @@
     "qengine": {
       "flake": false,
       "locked": {
-        "lastModified": 1797146258,
-        "narHash": "sha256-JJP3BDyQzOPJkf9dolCfmoR+j54qwRduBWJIKn1fUPs=",
+        "lastModified": 1798032515,
+        "narHash": "sha256-ofeqOybs4dntifVFuKTLdly4NR8qcMWbj95onM3xeSg=",
         "owner": "bpx03",
         "repo": "QEngine",
-        "rev": "df5f18d2f4c32adc73c4c0790882c4b6ea7a4cf5",
+        "rev": "308553f70265a974b756a6b067e61284a8e8b91e",
         "type": "github"
       },
       "original": {

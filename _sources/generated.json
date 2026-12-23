@@ -20,6 +20,21 @@
         },
         "version": "v0.1.0"
     },
+    "executioner": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "executioner",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-SwPFSasfgTqFZyk3vRpprTllSGs49jFuqVYFGi0ETa0=",
+            "type": "url",
+            "url": "https://github.com/dbx0/executioner/releases/download/v0.0.12/Executioner-0.0.12-linux-amd64.deb"
+        },
+        "version": "0.0.12"
+    },
     "earport": {
         "cargoLock": null,
         "date": null,

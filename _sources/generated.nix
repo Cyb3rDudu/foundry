@@ -17,6 +17,14 @@
       sha256 = "sha256-ib9+Kht2L0hj0vHrj19yso5Ltz9DFIFb6furZBJy8H8=";
     };
   };
+  executioner = {
+    pname = "executioner";
+    version = "0.0.12";
+    src = fetchurl {
+      url = "https://github.com/dbx0/executioner/releases/download/v0.0.12/Executioner-0.0.12-linux-amd64.deb";
+      sha256 = "sha256-SwPFSasfgTqFZyk3vRpprTllSGs49jFuqVYFGi0ETa0=";
+    };
+  };
   earport = {
     pname = "earport";
     version = "v0.8.1";

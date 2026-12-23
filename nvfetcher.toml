@@ -40,6 +40,13 @@ src.github = "nicosuave/memex"
 src.prefix = "v"
 fetch.url = "https://github.com/nicosuave/memex/releases/download/v$ver/memex-$ver-linux-x86_64.tar.gz"
 
+# release-asset fetch — Electron desktop app; the .deb carries the
+# prebuilt runtime, icons and the desktop file (see pkgs/executioner)
+[executioner]
+src.github = "dbx0/executioner"
+src.prefix = "v"
+fetch.url = "https://github.com/dbx0/executioner/releases/download/v$ver/Executioner-$ver-linux-amd64.deb"
+
 [scribe]
 src.github = "gnacho/scribe"
 fetch.github = "gnacho/scribe"

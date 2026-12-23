@@ -107,8 +107,14 @@ stdenv.mkDerivation (finalAttrs: {
 
     install -Dm644 usr/share/applications/executioner.desktop \
       $out/share/applications/executioner.desktop
+    # The upstream desktop file declares StartupWMClass=Executioner, but
+    # Electron derives the X11 class and the Wayland app_id from the
+    # workspace name (@exe/desktop) and reports "exe-desktop". With the
+    # wrong class the window tracker never matches running windows to
+    # this launcher and the dash falls back to the generic symbol.
     substituteInPlace $out/share/applications/executioner.desktop \
-      --replace-fail "Exec=/opt/Executioner/executioner" "Exec=$out/bin/executioner"
+      --replace-fail "Exec=/opt/Executioner/executioner" "Exec=$out/bin/executioner" \
+      --replace-fail "StartupWMClass=Executioner" "StartupWMClass=exe-desktop"
     install -Dm644 usr/share/icons/hicolor/1024x1024/apps/executioner.png \
       $out/share/icons/hicolor/1024x1024/apps/executioner.png
     # The upstream deb ships the icon only at 1024x1024, which the stock

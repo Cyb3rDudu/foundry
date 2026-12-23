@@ -104,17 +104,14 @@
   };
   opensound = {
     pname = "opensound";
-    version = "37c266a193015640fe22d068ba1597dcf68c04b6";
-    src = fetchgit {
-      url = "https://github.com/Cyb3rDudu/OpenSound";
-      rev = "37c266a193015640fe22d068ba1597dcf68c04b6";
+    version = "v0.6.0";
+    src = fetchFromGitHub {
+      owner = "CpuJP";
+      repo = "OpenSound";
+      rev = "v0.6.0";
       fetchSubmodules = false;
-      deepClone = false;
-      leaveDotGit = false;
-      sparseCheckout = [ ];
-      sha256 = "sha256-czSrQ32ufPyT99ODhDTP2v319c51P4toQez3wEU5s8k=";
+      sha256 = "sha256-kxK8cqCwSW7YT4Ch9e9MKxuBJHNhbfyMW/mu9kauEHQ=";
     };
-    date = "2026-11-28";
   };
   pve-fake-subscription = {
     pname = "pve-fake-subscription";

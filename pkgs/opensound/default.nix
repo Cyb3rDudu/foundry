@@ -1,8 +1,9 @@
 # OpenSound — unofficial Linux app (GTK 4 / libadwaita) to control and
 # configure WH-1000XM5 headphones: noise cancelling, EQ, multipoint, battery
 # (Rust workspace: opensound-gtk app + opensound-daemon, zbus/BlueZ).
-# Tracked on the i18n-system-locale branch (en/es/de, follows system locale
-# via rust-i18n, embedded at compile time).
+# Tracked on upstream releases since v0.6.0, which carries the i18n
+# system-locale support (en/es/de via rust-i18n, embedded at compile
+# time).
 #
 # The lockfile ships in the git-archive source that nvfetcher fetches, so it
 # is referenced from src, not vendored here.
@@ -23,8 +24,7 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "opensound";
-  # 0.5.1 is the workspace version on the pinned branch tip
-  version = "0.5.1";
+  version = lib.removePrefix "v" sources.opensound.version;
 
   inherit src;
 
@@ -54,7 +54,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   meta = {
     description = "GTK 4 app to control Sony WH-1000XM5 headphones (NC, EQ, multipoint, battery)";
-    homepage = "https://github.com/Cyb3rDudu/OpenSound";
+    homepage = "https://github.com/CpuJP/OpenSound";
     license = lib.licenses.gpl3Plus;
     mainProgram = "opensound";
     platforms = lib.platforms.linux;

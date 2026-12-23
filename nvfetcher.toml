@@ -57,12 +57,12 @@ src.git = "https://github.com/steelbrain/reims-vgpu"
 src.branch = "master"
 fetch.git = "https://github.com/steelbrain/reims-vgpu"
 
-# no releases — track the i18n-system-locale branch (i18n: en/es/de,
-# follows system locale); nvfetcher pins the commit sha
+# upstream releases carry the i18n system-locale support since v0.6.0
+# (PR #1): app, battery notifications and the shell extension follow the
+# system locale (en/es/de via rust-i18n, embedded at compile time)
 [opensound]
-src.git = "https://github.com/Cyb3rDudu/OpenSound"
-src.branch = "i18n-system-locale"
-fetch.git = "https://github.com/Cyb3rDudu/OpenSound"
+src.github_tag = "CpuJP/OpenSound"
+fetch.github = "CpuJP/OpenSound"
 
 [vesper]
 src.github_tag = "Totaie/Vesper"

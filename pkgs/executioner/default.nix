@@ -9,6 +9,7 @@
 , autoAddDriverRunpath
 , autoPatchelfHook
 , dpkg
+, imagemagick
 , alsa-lib
 , atk
 , at-spi2-atk
@@ -50,7 +51,7 @@ stdenv.mkDerivation (finalAttrs: {
   # addDriverRunpath runs last in postFixup and prepends
   # /run/opengl-driver/lib, so Electron's runtime dlopen of libEGL.so.1
   # finds the host driver (AMD on halo, NVIDIA on carrier).
-  nativeBuildInputs = [ autoPatchelfHook autoAddDriverRunpath dpkg ];
+  nativeBuildInputs = [ autoPatchelfHook autoAddDriverRunpath dpkg imagemagick ];
   buildInputs = [
     alsa-lib
     atk
@@ -110,6 +111,16 @@ stdenv.mkDerivation (finalAttrs: {
       --replace-fail "Exec=/opt/Executioner/executioner" "Exec=$out/bin/executioner"
     install -Dm644 usr/share/icons/hicolor/1024x1024/apps/executioner.png \
       $out/share/icons/hicolor/1024x1024/apps/executioner.png
+    # The upstream deb ships the icon only at 1024x1024, which the stock
+    # hicolor index.theme does not declare (max 512x512): icon lookups ignore
+    # unindexed directories and GNOME falls back to the generic symbol.
+    # Derive the standard indexed sizes from the shipped PNG.
+    for size in 512 256 128 64 48 32 16; do
+      mkdir -p $out/share/icons/hicolor/''${size}x''${size}/apps
+      magick usr/share/icons/hicolor/1024x1024/apps/executioner.png \
+        -resize ''${size}x''${size} \
+        $out/share/icons/hicolor/''${size}x''${size}/apps/executioner.png
+    done
 
     runHook postInstall
   '';

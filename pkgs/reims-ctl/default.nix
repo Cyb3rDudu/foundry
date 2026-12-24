@@ -15,6 +15,8 @@
 { lib
 , rustPlatform, callPackage
 , makeWrapper
+, pkg-config
+, zstd
 , vulkan-loader
 , libx11
 , wayland
@@ -58,8 +60,10 @@ rustPlatform.buildRustPackage {
     fi
   '';
 
-  buildInputs = [ vulkan-loader ];
-  nativeBuildInputs = [ makeWrapper ];
+  # zstd-sys probes the system libzstd via pkg-config instead of building
+  # the bundled source (new dependency of the 5dca4b0 tip).
+  buildInputs = [ zstd vulkan-loader ];
+  nativeBuildInputs = [ makeWrapper pkg-config ];
 
   # Doctor/gpus shell out to the probe child; the wrapper env propagates.
   # SDL3 (built statically into the vgpu lib) dlopens its video backends

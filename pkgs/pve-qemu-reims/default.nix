@@ -78,13 +78,16 @@ in
   src = fetchFromGitHub {
     owner = "steelbrain";
     repo = "qemu-reims-vgpu";
-    rev = "c352e26fb7d62e2b20cb826d4b0552f8e511190f";
-    hash = "sha256-5uANnxCHgwk1Ea0UPztv8i9EEcRh3F6/PeT20PAfejc=";
+    rev = "66f87c2d6756f72de20b0469f7220df89ec25cc9";
+    hash = "sha256-/9NL5kI8bRxcs2L05o5BtM0QUBKbsx0kzc1b9rh6+tQ=";
   };
   sourceRoot = "source";
 
   # Nixpkgs' patches target its QEMU 11.1.2 release. The checked port is
-  # based on the exact Reims fork revision above.
+  # based on the Reims fork revision above — 66f87c2, the vendor/qemu
+  # submodule pin of the reims-vgpu 5dca4b0 tip, so the glue code matches
+  # the dist's current wire API (rvg_graphics_device_pool_range); the
+  # completed Drone port export (pve-qemu-reims 42c0e94) applies to it.
   patches = [ ];
   postPatch = ''
     git apply --whitespace=nowarn ${pveReimsPatchSrc}/drone-pve-11.1.3-4.patch

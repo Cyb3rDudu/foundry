@@ -137,17 +137,17 @@
     "pve-reims-patch-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1796650901,
-        "narHash": "sha256-CBIgi5li+KHGtL9afuxs6JvLmEDo5kiUqsJhKmPQXBI=",
+        "lastModified": 1797077796,
+        "narHash": "sha256-yPw2LZlDrBmGNEu42hPVEULGLZqgOoQ30fSv4n9P3lI=",
         "owner": "Cyb3rDudu",
         "repo": "pve-qemu-reims",
-        "rev": "2f3bfc6c267eeee1cabea89d911c56c61428ed2d",
+        "rev": "42c0e94c362430a38a4d724f14beb1911fe239a0",
         "type": "github"
       },
       "original": {
         "owner": "Cyb3rDudu",
         "repo": "pve-qemu-reims",
-        "rev": "2f3bfc6c267eeee1cabea89d911c56c61428ed2d",
+        "rev": "42c0e94c362430a38a4d724f14beb1911fe239a0",
         "type": "github"
       }
     },

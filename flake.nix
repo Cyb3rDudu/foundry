@@ -11,7 +11,7 @@
   # Preserve proxmox-nixos' own tested nixpkgs pin for its PBS library.
   inputs.proxmox-nixos.url = "github:SaumonNet/proxmox-nixos/2278f482722217c52a711362e7ced82c43153e92";
   inputs.pve-reims-patch-src = {
-    url = "github:Cyb3rDudu/pve-qemu-reims/2f3bfc6c267eeee1cabea89d911c56c61428ed2d";
+    url = "github:Cyb3rDudu/pve-qemu-reims/42c0e94c362430a38a4d724f14beb1911fe239a0";
     flake = false;
   };
   # llama.cpp master — new architectures (qwen4) reach master long

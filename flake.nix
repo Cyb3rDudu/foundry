@@ -90,6 +90,7 @@
         rustconn = pkgs.callPackage ./pkgs/rustconn { };
         opensound = pkgs.callPackage ./pkgs/opensound { };
         executioner = pkgs.callPackage ./pkgs/executioner { };
+        eden-nx2 = pkgs.callPackage ./pkgs/eden-nx2 { };
       };
     in
     {

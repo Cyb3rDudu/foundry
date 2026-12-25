@@ -11,6 +11,12 @@ fetch.url = "https://github.com/aic0d3r/z13ctl-plus/releases/download/v$ver/z13c
 src.github = "Anoryth/earport"
 fetch.github = "Anoryth/earport"
 
+# Switch 2 emulator (Takoroka's nx2 branch of Eden) — release tags keep
+# the v prefix (mnemosyne pattern); the recipe strips it for the version
+[eden-nx2]
+src.github_tag = "eden-nx2/eden-nx2"
+fetch.github = "eden-nx2/eden-nx2"
+
 [hylki]
 src.github = "hyprlab/hylki"
 fetch.github = "hyprlab/hylki"

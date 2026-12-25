@@ -28,6 +28,17 @@
       sha256 = "sha256-93fHtLhaeQAmlOhzsmX8ca24xT6ERWGulYkNRMMg6SA=";
     };
   };
+  eden-nx2 = {
+    pname = "eden-nx2";
+    version = "v1.0.0";
+    src = fetchFromGitHub {
+      owner = "eden-nx2";
+      repo = "eden-nx2";
+      rev = "v1.0.0";
+      fetchSubmodules = false;
+      sha256 = "sha256-oLRqWRh53bHMz35CHLVhqnnAQA1zsS8Emm7RjvJtcuk=";
+    };
+  };
   executioner = {
     pname = "executioner";
     version = "0.0.12";

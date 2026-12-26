@@ -53,6 +53,7 @@
       linuxPkgs = pkgs:
         let icloudApps = pkgs.callPackage ./pkgs/icloud-suite { };
             vesper = pkgs.callPackage ./pkgs/vesper { };
+            qenginePackage = pkgs.callPackage ./pkgs/qengine { src = qengine; };
         in {
         hylki = pkgs.callPackage ./pkgs/hylki { };
         inherit vesper;
@@ -64,8 +65,10 @@
         ik-llama-cpp = pkgs.callPackage ./pkgs/ik-llama-cpp {
           src = ikllama;
         };
-        qengine = pkgs.callPackage ./pkgs/qengine {
+        qengine = qenginePackage;
+        qengine-server = pkgs.callPackage ./pkgs/qengine-server {
           src = qengine;
+          qengine = qenginePackage;
         };
         memex = pkgs.callPackage ./pkgs/memex { };
         mnemosyne = pkgs.callPackage ./pkgs/mnemosyne { };

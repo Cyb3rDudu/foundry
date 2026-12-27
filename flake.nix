@@ -57,7 +57,12 @@
         in {
         hylki = pkgs.callPackage ./pkgs/hylki { };
         inherit vesper;
-        inherit (icloudApps) icloud icloud-photos icloud-findmy icloud-notes icloud-reminders icloud-calendar icloud-contacts icloud-mail icloud-drive icloud-suite;
+        # Only the apps the fleet uses: photos, findmy and notes, with the
+        # session layer coming from the private icloud-accountd service. The
+        # remaining upstream apps (mail, calendar, contacts, reminders, drive,
+        # the cli/session bundle and the raw suite) are not exposed: each
+        # output would be its own CI job building the whole workspace.
+        inherit (icloudApps) icloud-photos icloud-findmy icloud-notes;
         earport = pkgs.callPackage ./pkgs/earport { };
         llama-cpp = pkgs.callPackage ./pkgs/llama-cpp {
           src = llama-cpp;

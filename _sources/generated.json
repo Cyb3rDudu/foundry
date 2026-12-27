@@ -250,7 +250,7 @@
             "leaveDotGit": false,
             "name": null,
             "rev": "5dca4b05a557ee774ad601f2bbcbd460e64481d4",
-            "sha256": "sha256-xCuWeXo5GD8UVZffycTz3+ithkShY1b/E/bW0S/3BDE=",
+            "sha256": "sha256-5IYUsaH7iY5hbSpVgYsqVy0TCf28Fbp3FdnVTP/nLUQ=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/steelbrain/reims-vgpu"

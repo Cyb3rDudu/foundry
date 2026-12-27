@@ -148,7 +148,7 @@
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-xCuWeXo5GD8UVZffycTz3+ithkShY1b/E/bW0S/3BDE=";
+      sha256 = "sha256-5IYUsaH7iY5hbSpVgYsqVy0TCf28Fbp3FdnVTP/nLUQ=";
     };
     date = "2026-12-26";
   };

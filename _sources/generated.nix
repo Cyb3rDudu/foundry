@@ -60,27 +60,27 @@
   };
   hipfire-beta = {
     pname = "hipfire-beta";
-    version = "e447fcaa56ce4c384673708d7eae03dc523eb595";
+    version = "297ecbafc07ed5836bfa41d759e038c8a6ecad7a";
     src = fetchgit {
       url = "https://github.com/warpfront/hipfire";
-      rev = "e447fcaa56ce4c384673708d7eae03dc523eb595";
+      rev = "297ecbafc07ed5836bfa41d759e038c8a6ecad7a";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-buVOVkqR29wdzXc+WCrWJY1C/E7VwcFzTi0y+Uc5MTU=";
+      sha256 = "sha256-qRb0ks2scDKVUx1oHCLuQ/QSDDbzxP3k++SZhZ0/j24=";
     };
-    date = "2026-12-23";
+    date = "2026-12-27";
   };
   hylki = {
     pname = "hylki";
-    version = "v2.2.0";
+    version = "v2.3.2";
     src = fetchFromGitHub {
       owner = "hyprlab";
       repo = "hylki";
-      rev = "v2.2.0";
+      rev = "v2.3.2";
       fetchSubmodules = false;
-      sha256 = "sha256-lwoMKWbT48pBUKCpQM5IdnEUHDVJZbHURBjrTI8Q7ZI=";
+      sha256 = "sha256-92t0BbqSG5Tl80+esykyw43B0IlEhFO78AJL24qpJAc=";
     };
   };
   machines = {
@@ -96,10 +96,10 @@
   };
   memex = {
     pname = "memex";
-    version = "0.41.1";
+    version = "0.43.5";
     src = fetchurl {
-      url = "https://github.com/nicosuave/memex/releases/download/v0.41.1/memex-0.41.1-linux-x86_64.tar.gz";
-      sha256 = "sha256-eRBwFGoDiTSCFp5v6OlvPkDL6XVGeTkLYyk2jsR5Lu0=";
+      url = "https://github.com/nicosuave/memex/releases/download/v0.43.5/memex-0.43.5-linux-x86_64.tar.gz";
+      sha256 = "sha256-W7vm7D4Zoqv6jUecVpLjT5G/WUmdpaFy9MmekqU1KCM=";
     };
   };
   mnemosyne = {
@@ -140,27 +140,27 @@
   };
   reims = {
     pname = "reims";
-    version = "5dca4b05a557ee774ad601f2bbcbd460e64481d4";
+    version = "7bf09bda45bcd3fad947943be78dcae4bee5ff46";
     src = fetchgit {
       url = "https://github.com/steelbrain/reims-vgpu";
-      rev = "5dca4b05a557ee774ad601f2bbcbd460e64481d4";
+      rev = "7bf09bda45bcd3fad947943be78dcae4bee5ff46";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;
       sparseCheckout = [ ];
-      sha256 = "sha256-5IYUsaH7iY5hbSpVgYsqVy0TCf28Fbp3FdnVTP/nLUQ=";
+      sha256 = "sha256-xCuWeXo5GD8UVZffycTz3+ithkShY1b/E/bW0S/3BDE=";
     };
-    date = "2026-12-23";
+    date = "2026-12-26";
   };
   rustconn = {
     pname = "rustconn";
-    version = "v0.29.2";
+    version = "v0.30.0";
     src = fetchFromGitHub {
       owner = "totoshko88";
       repo = "RustConn";
-      rev = "v0.29.2";
+      rev = "v0.30.0";
       fetchSubmodules = false;
-      sha256 = "sha256-d9VkWNSHSlXt3NL+M8ad8bNFRpUo0GnJyVgvdHmJ4UI=";
+      sha256 = "sha256-hzUTYli6Hj/0oQYdF8kQX5i5VVNMsYXLG3OQmc8RTzg=";
     };
   };
   scribe = {
@@ -176,10 +176,10 @@
   };
   solidcraft = {
     pname = "solidcraft";
-    version = "0.70.0";
+    version = "0.74.0";
     src = fetchurl {
-      url = "https://github.com/tangency-labs/solidcraft/releases/download/v0.70.0/solidcraft-0.70.0-linux-x86_64.tar.gz";
-      sha256 = "sha256-Ve0qBZ9T2Erg6EyLlXKHi25tn5xuQ8iKJ6AIkIWTuno=";
+      url = "https://github.com/tangency-labs/solidcraft/releases/download/v0.74.0/solidcraft-0.74.0-linux-x86_64.tar.gz";
+      sha256 = "sha256-RSiinwgkTSLYmgYmzuLI5aw8fP2Kv83cF2vpm63Zvu4=";
     };
   };
   vesper = {

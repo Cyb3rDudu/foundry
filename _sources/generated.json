@@ -100,7 +100,7 @@
     },
     "hipfire-beta": {
         "cargoLock": null,
-        "date": "2026-12-23",
+        "date": "2026-12-27",
         "extract": null,
         "name": "hipfire-beta",
         "passthru": null,
@@ -110,13 +110,13 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "e447fcaa56ce4c384673708d7eae03dc523eb595",
-            "sha256": "sha256-buVOVkqR29wdzXc+WCrWJY1C/E7VwcFzTi0y+Uc5MTU=",
+            "rev": "297ecbafc07ed5836bfa41d759e038c8a6ecad7a",
+            "sha256": "sha256-qRb0ks2scDKVUx1oHCLuQ/QSDDbzxP3k++SZhZ0/j24=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/warpfront/hipfire"
         },
-        "version": "e447fcaa56ce4c384673708d7eae03dc523eb595"
+        "version": "297ecbafc07ed5836bfa41d759e038c8a6ecad7a"
     },
     "hylki": {
         "cargoLock": null,
@@ -132,12 +132,12 @@
             "name": null,
             "owner": "hyprlab",
             "repo": "hylki",
-            "rev": "v2.2.0",
-            "sha256": "sha256-lwoMKWbT48pBUKCpQM5IdnEUHDVJZbHURBjrTI8Q7ZI=",
+            "rev": "v2.3.2",
+            "sha256": "sha256-92t0BbqSG5Tl80+esykyw43B0IlEhFO78AJL24qpJAc=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "v2.2.0"
+        "version": "v2.3.2"
     },
     "machines": {
         "cargoLock": null,
@@ -169,11 +169,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-eRBwFGoDiTSCFp5v6OlvPkDL6XVGeTkLYyk2jsR5Lu0=",
+            "sha256": "sha256-W7vm7D4Zoqv6jUecVpLjT5G/WUmdpaFy9MmekqU1KCM=",
             "type": "url",
-            "url": "https://github.com/nicosuave/memex/releases/download/v0.41.1/memex-0.41.1-linux-x86_64.tar.gz"
+            "url": "https://github.com/nicosuave/memex/releases/download/v0.43.5/memex-0.43.5-linux-x86_64.tar.gz"
         },
-        "version": "0.41.1"
+        "version": "0.43.5"
     },
     "mnemosyne": {
         "cargoLock": null,
@@ -239,7 +239,7 @@
     },
     "reims": {
         "cargoLock": null,
-        "date": "2026-12-23",
+        "date": "2026-12-26",
         "extract": null,
         "name": "reims",
         "passthru": null,
@@ -249,13 +249,13 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "5dca4b05a557ee774ad601f2bbcbd460e64481d4",
-            "sha256": "sha256-5IYUsaH7iY5hbSpVgYsqVy0TCf28Fbp3FdnVTP/nLUQ=",
+            "rev": "7bf09bda45bcd3fad947943be78dcae4bee5ff46",
+            "sha256": "sha256-xCuWeXo5GD8UVZffycTz3+ithkShY1b/E/bW0S/3BDE=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/steelbrain/reims-vgpu"
         },
-        "version": "5dca4b05a557ee774ad601f2bbcbd460e64481d4"
+        "version": "7bf09bda45bcd3fad947943be78dcae4bee5ff46"
     },
     "rustconn": {
         "cargoLock": null,
@@ -271,12 +271,12 @@
             "name": null,
             "owner": "totoshko88",
             "repo": "RustConn",
-            "rev": "v0.29.2",
-            "sha256": "sha256-d9VkWNSHSlXt3NL+M8ad8bNFRpUo0GnJyVgvdHmJ4UI=",
+            "rev": "v0.30.0",
+            "sha256": "sha256-hzUTYli6Hj/0oQYdF8kQX5i5VVNMsYXLG3OQmc8RTzg=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "v0.29.2"
+        "version": "v0.30.0"
     },
     "scribe": {
         "cargoLock": null,
@@ -308,11 +308,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-Ve0qBZ9T2Erg6EyLlXKHi25tn5xuQ8iKJ6AIkIWTuno=",
+            "sha256": "sha256-RSiinwgkTSLYmgYmzuLI5aw8fP2Kv83cF2vpm63Zvu4=",
             "type": "url",
-            "url": "https://github.com/tangency-labs/solidcraft/releases/download/v0.70.0/solidcraft-0.70.0-linux-x86_64.tar.gz"
+            "url": "https://github.com/tangency-labs/solidcraft/releases/download/v0.74.0/solidcraft-0.74.0-linux-x86_64.tar.gz"
         },
-        "version": "0.70.0"
+        "version": "0.74.0"
     },
     "vesper": {
         "cargoLock": null,

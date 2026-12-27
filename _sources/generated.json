@@ -249,13 +249,13 @@
             "fetchSubmodules": false,
             "leaveDotGit": false,
             "name": null,
-            "rev": "7bf09bda45bcd3fad947943be78dcae4bee5ff46",
+            "rev": "5dca4b05a557ee774ad601f2bbcbd460e64481d4",
             "sha256": "sha256-xCuWeXo5GD8UVZffycTz3+ithkShY1b/E/bW0S/3BDE=",
             "sparseCheckout": [],
             "type": "git",
             "url": "https://github.com/steelbrain/reims-vgpu"
         },
-        "version": "7bf09bda45bcd3fad947943be78dcae4bee5ff46"
+        "version": "5dca4b05a557ee774ad601f2bbcbd460e64481d4"
     },
     "rustconn": {
         "cargoLock": null,

@@ -140,10 +140,10 @@
   };
   reims = {
     pname = "reims";
-    version = "7bf09bda45bcd3fad947943be78dcae4bee5ff46";
+    version = "5dca4b05a557ee774ad601f2bbcbd460e64481d4";
     src = fetchgit {
       url = "https://github.com/steelbrain/reims-vgpu";
-      rev = "7bf09bda45bcd3fad947943be78dcae4bee5ff46";
+      rev = "5dca4b05a557ee774ad601f2bbcbd460e64481d4";
       fetchSubmodules = false;
       deepClone = false;
       leaveDotGit = false;

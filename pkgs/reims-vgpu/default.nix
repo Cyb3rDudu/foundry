@@ -79,8 +79,8 @@
     # set manually per reims bump: query it with
     #   gh api repos/steelbrain/reims-vgpu/contents/vendor/qemu?ref=<reims-rev>
     # and prefetch the narHash alongside (nix flake prefetch).
-    rev = "66f87c2d6756f72de20b0469f7220df89ec25cc9";
-    narHash = "sha256-/9NL5kI8bRxcs2L05o5BtM0QUBKbsx0kzc1b9rh6+tQ=";
+    rev = "f76b5560a323450d10542bce90a946b2124b59fe";
+    narHash = "sha256-MXZtmvMXl2CP0FM3xGpuu1exsBRF2k7M9Q3AZkyI8MU=";
   }
   # Git subproject that QEMU's meson would otherwise git-clone (keycodemapdb.wrap).
   # Upstream lives on GitLab (qemu-project).
@@ -160,7 +160,7 @@ let
     '';
     outputHashAlgo = "sha256";
     outputHashMode = "recursive";
-    outputHash = "sha256-cjWISiZM63CoIic1xXcUix7BvXqht2ict/LiBEJ8VDk=";
+    outputHash = "sha256-ZJGPxLul8Lr1FD949y0nRXkWnJ2ya4GhQuaHPgH32Jc=";
   };
 in
 rec {
@@ -226,7 +226,7 @@ rec {
 
   # 2) The QEMU fork, linked against (1).
   qemu = stdenv.mkDerivation {
-    name = "reims-qemu-11.1.90-66f87c2";
+    name = "reims-qemu-11.1.90-f76b556";
     src = reimsQemuSrc;
 
     nativeBuildInputs = [ pkg-config (python3.withPackages (ps: [ ps.setuptools ps.qemu-qmp ps.wheel ps.pip ])) ninja meson flex bison perl ];

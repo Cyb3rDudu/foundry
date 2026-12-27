@@ -56,6 +56,8 @@ jobs:
       - name: Report or prune old cache entries
         env:
           NIXCACHE_REGISTRY_CREDENTIAL: ${{ secrets.NIXCACHE_REGISTRY_CREDENTIAL }}
+          NIXCACHE_REGISTRY: sgp.vultrcr.com
+          NIXCACHE_REPO: catdev
           VULTR_API_KEY: ${{ secrets.VULTR_API_KEY }}
           VULTR_REGISTRY_ID: ${{ vars.VULTR_REGISTRY_ID }}
           RETENTION_DAYS: ${{ inputs.retention_days || '1' }}

@@ -34,8 +34,13 @@
     url = "github:bpx03/QEngine";
     flake = false;
   };
+  # tailscale-gui-linux — GTK4 system tray for Tailscale on Linux
+  inputs.tailscale-gui = {
+    url = "github:khan-jubayer/tailscale-gui-linux";
+    flake = false;
+  };
 
-  outputs = { nixpkgs, icloud-accountd, proxmox-nixos, pve-reims-patch-src, llama-cpp, ikllama, qengine, ... }:
+  outputs = { nixpkgs, icloud-accountd, proxmox-nixos, pve-reims-patch-src, llama-cpp, ikllama, qengine, tailscale-gui, ... }:
     let
       # Consumers override this via inputs.foundry.inputs.nixpkgs.follows,
       # so their pin wins and recipes evaluate against THEIR nixpkgs.
@@ -74,6 +79,9 @@
         qengine-server = pkgs.callPackage ./pkgs/qengine-server {
           src = qengine;
           qengine = qenginePackage;
+        };
+        tailscale-gui = pkgs.callPackage ./pkgs/tailscale-gui {
+          src = tailscale-gui;
         };
         memex = pkgs.callPackage ./pkgs/memex { };
         mnemosyne = pkgs.callPackage ./pkgs/mnemosyne { };

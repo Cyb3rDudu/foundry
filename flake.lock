@@ -175,7 +175,8 @@
         "nixpkgs": "nixpkgs",
         "proxmox-nixos": "proxmox-nixos",
         "pve-reims-patch-src": "pve-reims-patch-src",
-        "qengine": "qengine"
+        "qengine": "qengine",
+        "tailscale-gui": "tailscale-gui"
       }
     },
     "systems": {
@@ -190,6 +191,22 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "tailscale-gui": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796762686,
+        "narHash": "sha256-KbIy6J0xjJVPCB7pCKqXuW9aECjF8LRhv4JbMcs25zo=",
+        "owner": "khan-jubayer",
+        "repo": "tailscale-gui-linux",
+        "rev": "6de9fb415dc8a41f0883ffd052cc222970f44f1a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "khan-jubayer",
+        "repo": "tailscale-gui-linux",
         "type": "github"
       }
     },

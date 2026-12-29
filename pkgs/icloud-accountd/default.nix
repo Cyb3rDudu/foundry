@@ -11,7 +11,7 @@
 
 buildGoModule {
   pname = "icloud-accountd";
-  version = "0.1.10";
+  version = "0.1.11";
 
   inherit src;
 

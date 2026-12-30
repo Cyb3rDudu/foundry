@@ -28,10 +28,16 @@ class RegistryCleanupTest(unittest.TestCase):
             if url.endswith("/registry/fixture"):
                 return b'{"name":"catdev","urn":"registry.invalid/catdev"}'
             if "/artifacts?" in url:
-                return json.dumps({"artifacts": artifacts}).encode()
+                prefix = "https://api.vultr.com/v2/registry/fixture/repository/bml4LWNhY2hl/artifacts"
+                if url == prefix + "?per_page=100":
+                    return json.dumps({"artifacts": artifacts[:2],
+                                       "meta": {"links": {"next": "page2"}}}).encode()
+                self.assertEqual(url, prefix + "?per_page=100&cursor=page2")
+                return json.dumps({"artifacts": artifacts[2:]}).encode()
             if "/manifests/" in url:
                 ref = url.rsplit("/", 1)[-1]
                 return manifest_by_digest[active if ref == "cache-index" else ref]
+            self.assertIn("/repository/bml4LWNhY2hl/artifact/", url)
             if method == "DELETE":
                 deleted.append(url.rsplit("/", 1)[-1])
                 return b""

@@ -75,7 +75,9 @@ jobs:
           if [[ "$APPLY" != true ]]; then
             exit 0
           fi
-          if ! cmp -s <(jq -S . "$RUNNER_TEMP/current-index.json") <(jq -S . "$RUNNER_TEMP/pruned-index.json"); then
+          jq -S . "$RUNNER_TEMP/current-index.json" > "$RUNNER_TEMP/current-index.sorted.json"
+          jq -S . "$RUNNER_TEMP/pruned-index.json" > "$RUNNER_TEMP/pruned-index.sorted.json"
+          if ! cmp -s "$RUNNER_TEMP/current-index.sorted.json" "$RUNNER_TEMP/pruned-index.sorted.json"; then
             publish_cache_index "$RUNNER_TEMP/pruned-index.json"
           fi
           if [[ -n "$VULTR_API_KEY" && -n "$VULTR_REGISTRY_ID" ]]; then

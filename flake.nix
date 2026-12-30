@@ -104,6 +104,7 @@
         solidcraft = pkgs.callPackage ./pkgs/solidcraft { };
         pve-fake-subscription = pkgs.callPackage ./pkgs/pve-fake-subscription { };
         rustconn = pkgs.callPackage ./pkgs/rustconn { };
+        tuxdrop = pkgs.callPackage ./pkgs/tuxdrop { };
         opensound = pkgs.callPackage ./pkgs/opensound { };
         executioner = pkgs.callPackage ./pkgs/executioner { };
         eden-nx2 = pkgs.callPackage ./pkgs/eden-nx2 { };

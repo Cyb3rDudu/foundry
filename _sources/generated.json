@@ -239,7 +239,7 @@
     },
     "reims": {
         "cargoLock": null,
-        "date": "2026-12-26",
+        "date": "2026-12-23",
         "extract": null,
         "name": "reims",
         "passthru": null,
@@ -313,6 +313,27 @@
             "url": "https://github.com/tangency-labs/solidcraft/releases/download/v0.74.0/solidcraft-0.74.0-linux-x86_64.tar.gz"
         },
         "version": "0.74.0"
+    },
+    "tuxdrop": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "tuxdrop",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "antonin-biernacki",
+            "repo": "tuxdrop",
+            "rev": "v0.7.0",
+            "sha256": "sha256-1b1QEKm2sbznfNf6L547UoGQih1kkfNT7Y5BarNSKqY=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "v0.7.0"
     },
     "vesper": {
         "cargoLock": null,

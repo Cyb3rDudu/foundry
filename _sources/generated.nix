@@ -150,7 +150,7 @@
       sparseCheckout = [ ];
       sha256 = "sha256-5IYUsaH7iY5hbSpVgYsqVy0TCf28Fbp3FdnVTP/nLUQ=";
     };
-    date = "2026-12-26";
+    date = "2026-12-23";
   };
   rustconn = {
     pname = "rustconn";
@@ -180,6 +180,17 @@
     src = fetchurl {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v0.74.0/solidcraft-0.74.0-linux-x86_64.tar.gz";
       sha256 = "sha256-RSiinwgkTSLYmgYmzuLI5aw8fP2Kv83cF2vpm63Zvu4=";
+    };
+  };
+  tuxdrop = {
+    pname = "tuxdrop";
+    version = "v0.7.0";
+    src = fetchFromGitHub {
+      owner = "antonin-biernacki";
+      repo = "tuxdrop";
+      rev = "v0.7.0";
+      fetchSubmodules = false;
+      sha256 = "sha256-1b1QEKm2sbznfNf6L547UoGQih1kkfNT7Y5BarNSKqY=";
     };
   };
   vesper = {

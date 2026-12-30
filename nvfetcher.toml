@@ -92,3 +92,8 @@ fetch.github = "riyaniii/Conversations"
 src.git = "https://github.com/Jamesits/pve-fake-subscription"
 src.branch = "master"
 fetch.git = "https://github.com/Jamesits/pve-fake-subscription"
+
+# TuxDrop — AirDrop for GNOME on top of owly; tags keep the v prefix
+[tuxdrop]
+src.github_tag = "antonin-biernacki/tuxdrop"
+fetch.github = "antonin-biernacki/tuxdrop"

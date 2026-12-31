@@ -16,6 +16,8 @@
   pkg-config,
   wrapGAppsHook4,
   xdg-dbus-proxy,
+  coreutils,
+  runtimeShell,
   zip,
 }:
 
@@ -75,6 +77,14 @@ stdenv.mkDerivation {
         "get_option('datadir') / 'tuxdrop' / 'extension'" \
       --replace-fail "extension_conf.set('DAEMON', get_option('prefix') / get_option('libexecdir') / 'tuxdrop-daemon')" \
         "extension_conf.set('DAEMON', 'tuxdrop-daemon')"
+
+    # The proxy's sandbox permits executables under /usr on conventional
+    # distributions. On NixOS the immutable store contains those programs.
+    substituteInPlace data/tuxdrop-dbus-proxy.service.d/isolation.conf.in \
+      --replace-fail "ExecPaths=/usr" "ExecPaths=/nix/store"
+    printf '\nEnvironment="PATH=${coreutils}/bin"\n' >> data/tuxdrop-dbus-proxy.service.d/isolation.conf.in
+    substituteInPlace data/tuxdrop-dbus-proxy.service.in \
+      --replace-fail "ExecStartPost=/bin/sh" "ExecStartPost=${runtimeShell}"
   '';
 
   # Upstream's cargo tests require sessions and network namespaces.

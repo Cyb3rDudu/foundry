@@ -26,6 +26,17 @@ class PlanTest(unittest.TestCase):
         self.assertEqual([job["package"] for job in result["matrix"]["include"]], ["public"])
         self.assertTrue(result["publish"])
 
+    def test_covered_dependency_runs_with_its_consumer(self):
+        config = {"aliases": {}, "coveredBy": {"public": "private"}, "privateRepositories": {}}
+        outputs = {"public": [PUBLIC], "private": [PRIVATE]}
+        index = {"entries": {"b" * 32: {"narinfo": f"StorePath: {PRIVATE}\n"}}}
+        result = plan(outputs, config, index)
+        self.assertEqual(result["matrix"], {"include": [{
+            "package": "private", "privateRepositories": "", "coveredPaths": [PUBLIC],
+        }]})
+        index["entries"]["a" * 32] = {"narinfo": f"StorePath: {PUBLIC}\n"}
+        self.assertEqual(plan(outputs, config, index)["matrix"], {"include": []})
+
     def test_all_cached_outputs_trigger_only_a_changed_root_publication(self):
         config = {"aliases": {}, "privateRepositories": {}}
         index = {"entries": {"a" * 32: {"narinfo": f"StorePath: {PUBLIC}\n"}}}

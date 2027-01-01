@@ -4,6 +4,9 @@
     "dist": "reims-vgpu-dist",
     "qemu": "reims-vgpu-qemu"
   },
+  "coveredBy": {
+    "qengine": "qengine-server"
+  },
   "privateRepositories": {
     "darling": ["icloud-accountd"],
     "icloud-accountd": ["icloud-accountd"],

@@ -10,6 +10,12 @@
   };
   # Preserve proxmox-nixos' own tested nixpkgs pin for its PBS library.
   inputs.proxmox-nixos.url = "github:SaumonNet/proxmox-nixos/2278f482722217c52a711362e7ced82c43153e92";
+  # The fleet's proxmox-nixos fork: the PVE 9.3.1 packages drone runs. Its
+  # packages build against the fork's own nixpkgs-stable pin, so upstream's
+  # cache does not cover the bumped revisions. Deliberately a separate input
+  # from the upstream one above — that pin still supplies proxmox-backup-qemu
+  # to pve-qemu-reims, and pointing it at the fork would change that build.
+  inputs.proxmox-nixos-fork.url = "github:Cyb3rDudu/proxmox-nixos/d182ebf";
   inputs.pve-reims-patch-src = {
     url = "github:Cyb3rDudu/pve-qemu-reims/42c0e94c362430a38a4d724f14beb1911fe239a0";
     flake = false;
@@ -40,7 +46,7 @@
     flake = false;
   };
 
-  outputs = { nixpkgs, icloud-accountd, proxmox-nixos, pve-reims-patch-src, llama-cpp, ikllama, qengine, tailscale-gui, ... }:
+  outputs = { nixpkgs, icloud-accountd, proxmox-nixos, proxmox-nixos-fork, pve-reims-patch-src, llama-cpp, ikllama, qengine, tailscale-gui, ... }:
     let
       # Consumers override this via inputs.foundry.inputs.nixpkgs.follows,
       # so their pin wins and recipes evaluate against THEIR nixpkgs.
@@ -59,6 +65,11 @@
         let icloudApps = pkgs.callPackage ./pkgs/icloud-suite { };
             vesper = pkgs.callPackage ./pkgs/vesper { };
             qenginePackage = pkgs.callPackage ./pkgs/qengine { src = qengine; };
+            # PVE packages from the fleet's proxmox-nixos fork. They build
+            # against the fork's nixpkgs-stable pin, not against the nixpkgs
+            # this overlay runs on, so their store paths only match a consumer
+            # pinning the same fork revision.
+            pvePackages = proxmox-nixos-fork.packages.${pkgs.stdenv.hostPlatform.system};
         in {
         hylki = pkgs.callPackage ./pkgs/hylki { };
         inherit vesper;
@@ -112,6 +123,21 @@
         opensound = pkgs.callPackage ./pkgs/opensound { };
         executioner = pkgs.callPackage ./pkgs/executioner { };
         eden-nx2 = pkgs.callPackage ./pkgs/eden-nx2 { };
+        # The PVE packages drone takes unmodified from the fork. Upstream's
+        # binary cache only covers the revisions it has not bumped; the
+        # overridden ones (pve-manager, pve-ha-manager, pve-qemu-server,
+        # pve-container, proxmox-ve) stay host configuration.
+        pve-access-control = pvePackages.pve-access-control;
+        pve-apiclient = pvePackages.pve-apiclient;
+        pve-cluster = pvePackages.pve-cluster;
+        pve-common = pvePackages.pve-common;
+        pve-docs = pvePackages.pve-docs;
+        pve-firewall = pvePackages.pve-firewall;
+        pve-guest-common = pvePackages.pve-guest-common;
+        pve-http-server = pvePackages.pve-http-server;
+        pve-network = pvePackages.pve-network;
+        pve-rs = pvePackages.pve-rs;
+        pve-storage = pvePackages.pve-storage;
       };
     in
     {

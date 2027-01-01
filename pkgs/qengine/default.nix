@@ -54,12 +54,23 @@ cudaPkgs.cudaPackages.backendStdenv.mkDerivation (finalAttrs: {
   # The server/ and tools/ trees are Python; build only the engine targets.
   buildTargets = [ "qengine" "qflash" "flash_run" "qflash_q35" "flash_run_q35" ];
 
+  # Mistral 5 Nano: upstream builds it with its own script (src/models/mistral5/build.sh),
+  # not through CMake. One library covers 1-4 cards since 2.7.3 (build_mistral5/);
+  # the server picks it by the number of cards in QE_DEVICES.
+  postBuild = ''
+    # build.sh cds into src/models/mistral5 and writes to ../../../build_mistral5
+    # (= $sourceRoot/build_mistral5); ARCHS fixes the cards as the cmake builds do.
+    (cd src/models/mistral5 && ARCHS="86;89" CXX=${pkgs.gcc14}/bin/g++ bash build.sh)
+  '';
+
   # Upstream declares no CMake install rules; collect the artifacts by hand.
   installPhase = ''
     runHook preInstall
     mkdir -p $out/bin $out/lib
     cp libqengine.so libqflash.so libqflash_q35.so $out/lib/
     cp flash_run flash_run_q35 $out/bin/
+    cp build_mistral5/libqmistral5.so $out/lib/
+    cp build_mistral5/m5_run $out/bin/ 2>/dev/null || true
     runHook postInstall
   '';
 

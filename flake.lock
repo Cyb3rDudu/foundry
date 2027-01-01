@@ -154,11 +154,11 @@
     "qengine": {
       "flake": false,
       "locked": {
-        "lastModified": 1798297784,
-        "narHash": "sha256-gvo5xSsZ/cfz6yn5EaJ4c7ZQpl3gUQ4h74+TJ6qv5ko=",
+        "lastModified": 1798587825,
+        "narHash": "sha256-ipdiilbgU7849VSEh5F4/VnR/ow31UsIjy74ZYoMG4M=",
         "owner": "bpx03",
         "repo": "QEngine",
-        "rev": "6c62e6df7fdcff2eb86e2636c5f5825da7a6deab",
+        "rev": "f5d940ad8a86535e42a49d8abb2c9e17c1a83ccd",
         "type": "github"
       },
       "original": {

@@ -58,11 +58,17 @@ cudaPkgs.cudaPackages.backendStdenv.mkDerivation (finalAttrs: {
   # not through CMake. One library covers 1-4 cards since 2.7.3 (build_mistral5/);
   # the server picks it by the number of cards in QE_DEVICES.
   # The script writes to $OUT (default ../../../build_mistral5 from its own directory);
-  # postBuild runs inside the CMake build dir, so the tree is addressed by $sourceRoot
-  # and OUT points at the source root's build_mistral5 where installPhase picks it up.
+  # postBuild runs after CMake's build in its build dir, where neither the source
+  # tree nor $sourceRoot is at hand: find the tree under $NIX_BUILD_TOP (or the
+  # store path) and put the output in $NIX_BUILD_TOP/mistral5-out for installPhase.
   postBuild = ''
-    (cd "$sourceRoot/src/models/mistral5" && \
-      ARCHS="86;89" CXX=${pkgs.gcc14}/bin/g++ OUT="$sourceRoot/build_mistral5" bash build.sh)
+    m5src=""
+    for d in "$NIX_BUILD_TOP"/source src; do
+      [ -d "$d/src/models/mistral5" ] && m5src="$d" && break
+    done
+    [ -n "$m5src" ] || { echo "mistral5 source tree not found" >&2; exit 1; }
+    (cd "$m5src/src/models/mistral5" && \
+      ARCHS="86;89" CXX=${pkgs.gcc14}/bin/g++ OUT="$NIX_BUILD_TOP/mistral5-out" bash build.sh)
   '';
 
   # Upstream declares no CMake install rules; collect the artifacts by hand.
@@ -71,8 +77,8 @@ cudaPkgs.cudaPackages.backendStdenv.mkDerivation (finalAttrs: {
     mkdir -p $out/bin $out/lib
     cp libqengine.so libqflash.so libqflash_q35.so $out/lib/
     cp flash_run flash_run_q35 $out/bin/
-    cp $sourceRoot/build_mistral5/libqmistral5.so $out/lib/
-    cp $sourceRoot/build_mistral5/m5_run $out/bin/ 2>/dev/null || true
+    cp "$NIX_BUILD_TOP/mistral5-out/libqmistral5.so" $out/lib/
+    cp "$NIX_BUILD_TOP/mistral5-out/m5_run" $out/bin/ 2>/dev/null || true
     runHook postInstall
   '';
 

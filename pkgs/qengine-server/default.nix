@@ -20,6 +20,7 @@ pkgs.stdenvNoCC.mkDerivation {
     mkdir -p "$out/share/qengine" "$out/bin"
     cp -r server data VERSION "$out/share/qengine/"
     ln -s ${qengine}/lib "$out/share/qengine/build"
+    ln -s ${qengine}/lib "$out/share/qengine/build_mistral5"
     makeWrapper ${python}/bin/python3 "$out/bin/qengine-server" \
       --add-flags "$out/share/qengine/server/app.py" \
       --prefix LD_LIBRARY_PATH : /run/opengl-driver/lib

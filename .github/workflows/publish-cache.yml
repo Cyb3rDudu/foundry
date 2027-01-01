@@ -116,9 +116,13 @@ jobs:
           printf '%s\n' "$SIGNING_KEY" > "$RUNNER_TEMP/foundry-signing-key"
           unset SIGNING_KEY
           build_package "$PACKAGE" "$RUNNER_TEMP/cache-receipts" "$RUNNER_TEMP/foundry-signing-key"
+          read_cache_index "$RUNNER_TEMP/current-index.json"
           jq -r '.[]' <<< "$COVERED_PATHS" | while IFS= read -r path; do
             if ! jq -e --arg path "$path" 'select(.narinfo | contains("StorePath: \($path)\n"))' \
-              "$RUNNER_TEMP/cache-receipts/receipts.jsonl" >/dev/null; then
+              "$RUNNER_TEMP/cache-receipts/receipts.jsonl" >/dev/null \
+              && ! jq -e --arg path "$path" \
+                '.entries[($path | split("/")[-1] | split("-")[0])].narinfo | contains("StorePath: \($path)\n")' \
+                "$RUNNER_TEMP/current-index.json" >/dev/null; then
               echo "Covered package output missing from cache receipts: $path" >&2
               exit 1
             fi

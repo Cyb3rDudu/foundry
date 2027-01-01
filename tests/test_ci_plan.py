@@ -34,8 +34,11 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(result["matrix"], {"include": [{
             "package": "private", "privateRepositories": "", "coveredPaths": [PUBLIC],
         }]})
+        self.assertEqual(result["cached_roots"], [])
         index["entries"]["a" * 32] = {"narinfo": f"StorePath: {PUBLIC}\n"}
         self.assertEqual(plan(outputs, config, index)["matrix"], {"include": []})
+        del index["entries"]["b" * 32]
+        self.assertEqual(plan(outputs, config, index)["cached_roots"], ["a" * 32])
 
     def test_all_cached_outputs_trigger_only_a_changed_root_publication(self):
         config = {"aliases": {}, "privateRepositories": {}}

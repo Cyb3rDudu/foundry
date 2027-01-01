@@ -41,6 +41,11 @@ def plan(outputs, config, index):
         if not paths or any(not re.fullmatch(r"/nix/store/[0-9a-z]{32}-.+", path) for path in paths):
             raise ValueError(f"Expected Nix output paths for {package!r}")
         hashes = {path: Path(path).name.split("-", 1)[0] for path in paths}
+        for name in covered:
+            for path in outputs[name]:
+                key = hashes[path]
+                if f"StorePath: {path}" in entries.get(key, {}).get("narinfo", "").splitlines():
+                    cached_roots.add(key)
         if all(f"StorePath: {path}" in entries.get(h, {}).get("narinfo", "").splitlines()
                for path, h in hashes.items()):
             cached_roots.update(hashes.values())

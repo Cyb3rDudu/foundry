@@ -57,10 +57,12 @@ cudaPkgs.cudaPackages.backendStdenv.mkDerivation (finalAttrs: {
   # Mistral 5 Nano: upstream builds it with its own script (src/models/mistral5/build.sh),
   # not through CMake. One library covers 1-4 cards since 2.7.3 (build_mistral5/);
   # the server picks it by the number of cards in QE_DEVICES.
+  # The script writes to $OUT (default ../../../build_mistral5 from its own directory);
+  # postBuild runs inside the CMake build dir, so the tree is addressed by $sourceRoot
+  # and OUT points at the source root's build_mistral5 where installPhase picks it up.
   postBuild = ''
-    # build.sh cds into src/models/mistral5 and writes to ../../../build_mistral5
-    # (= $sourceRoot/build_mistral5); ARCHS fixes the cards as the cmake builds do.
-    (cd src/models/mistral5 && ARCHS="86;89" CXX=${pkgs.gcc14}/bin/g++ bash build.sh)
+    (cd "$sourceRoot/src/models/mistral5" && \
+      ARCHS="86;89" CXX=${pkgs.gcc14}/bin/g++ OUT="$sourceRoot/build_mistral5" bash build.sh)
   '';
 
   # Upstream declares no CMake install rules; collect the artifacts by hand.
@@ -69,8 +71,8 @@ cudaPkgs.cudaPackages.backendStdenv.mkDerivation (finalAttrs: {
     mkdir -p $out/bin $out/lib
     cp libqengine.so libqflash.so libqflash_q35.so $out/lib/
     cp flash_run flash_run_q35 $out/bin/
-    cp build_mistral5/libqmistral5.so $out/lib/
-    cp build_mistral5/m5_run $out/bin/ 2>/dev/null || true
+    cp $sourceRoot/build_mistral5/libqmistral5.so $out/lib/
+    cp $sourceRoot/build_mistral5/m5_run $out/bin/ 2>/dev/null || true
     runHook postInstall
   '';
 

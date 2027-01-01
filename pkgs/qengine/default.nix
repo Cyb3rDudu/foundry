@@ -54,6 +54,10 @@ cudaPkgs.cudaPackages.backendStdenv.mkDerivation (finalAttrs: {
   # The server/ and tools/ trees are Python; build only the engine targets.
   buildTargets = [ "qengine" "qflash" "flash_run" "qflash_q35" "flash_run_q35" ];
 
+  # Mistral 5's step_steer_check.cuh passes a runtime format string to printf
+  # (upstream's own check helper); NixOS' -Werror=format-security rejects it.
+  hardeningDisable = [ "format" ];
+
   # Mistral 5 Nano: upstream builds it with its own script (src/models/mistral5/build.sh),
   # not through CMake. One library covers 1-4 cards since 2.7.3 (build_mistral5/);
   # the server picks it by the number of cards in QE_DEVICES.

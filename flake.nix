@@ -103,6 +103,10 @@
         };
         solidcraft = pkgs.callPackage ./pkgs/solidcraft { };
         pve-fake-subscription = pkgs.callPackage ./pkgs/pve-fake-subscription { };
+        # Proxmox VE's LXC runtime pieces: the fork's patched LXC and the
+        # seccomp-proxy syscall daemon it talks to.
+        lxc-pve = pkgs.callPackage ./pkgs/lxc-pve { };
+        pve-lxc-syscalld = pkgs.callPackage ./pkgs/pve-lxc-syscalld { };
         rustconn = pkgs.callPackage ./pkgs/rustconn { };
         tuxdrop = pkgs.callPackage ./pkgs/tuxdrop { };
         opensound = pkgs.callPackage ./pkgs/opensound { };

@@ -72,7 +72,8 @@ cudaPkgs.cudaPackages.backendStdenv.mkDerivation (finalAttrs: {
     done
     [ -n "$m5src" ] || { echo "mistral5 source tree not found" >&2; exit 1; }
     (cd "$m5src/src/models/mistral5" && \
-      ARCHS="86;89" CXX=${pkgs.gcc14}/bin/g++ OUT="$NIX_BUILD_TOP/mistral5-out" bash build.sh)
+      ARCHS="86;89" CXX=${pkgs.gcc14}/bin/g++ OUT="$NIX_BUILD_TOP/mistral5-out" \
+      EXTRA="-L${pkgs.cudaPackages.cuda_cudart}/lib/stubs" bash build.sh)
   '';
 
   # Upstream declares no CMake install rules; collect the artifacts by hand.
